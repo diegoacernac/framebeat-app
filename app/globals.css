@@ -181,7 +181,27 @@
     pointer-events: none;
     background: linear-gradient(to bottom, transparent 25%, rgb(0 0 0 / 0.55));
   }
-  html:has([data-wall])::before {
+  /* En móvil va con la página: Safari recorta lo fijo encima de su barra
+     flotante y el degradado se cortaría ahí. Oscurece la primera pantalla y
+     sigue parejo hasta el final. */
+  @media (max-width: 47.99rem) {
+    body {
+      position: relative;
+    }
+    html::before {
+      content: none;
+    }
+    body::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      background: linear-gradient(to bottom, transparent 25svh, rgb(0 0 0 / 0.55) 100svh);
+    }
+  }
+  html:has([data-wall])::before,
+  html:has([data-wall]) body::after {
     content: none;
   }
   input,
@@ -233,7 +253,7 @@ body::before {
    así el footer y el final de cada página no quedan tapados. */
 @media (max-width: 47.99rem) {
   body:has([data-bottom-nav]) {
-    padding-bottom: calc(4rem + env(safe-area-inset-bottom));
+    padding-bottom: calc(5rem + env(safe-area-inset-bottom));
   }
 }
 

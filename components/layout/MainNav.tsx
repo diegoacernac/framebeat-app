@@ -92,7 +92,7 @@ export function DesktopNav({ username }: { username: string }) {
   );
 }
 
-// Barra fija abajo, solo en móvil. El padding que evita que tape el contenido
+// Cápsula flotante abajo, solo en móvil. El padding que evita que tape el contenido
 // está en globals.css (body:has([data-bottom-nav])).
 export function BottomNav({ username }: { username: string }) {
   const pathname = usePathname();
@@ -101,12 +101,11 @@ export function BottomNav({ username }: { username: string }) {
     <nav
       data-bottom-nav
       aria-label="Navegación principal"
-      // after: una franja del mismo fondo que se extiende hacia abajo. En
-      // Safari de iOS 26 (Liquid Glass) la barra de direcciones flota y la
-      // página sigue visible por debajo de nuestro menú; sin esto se ve el
-      // contenido pasando entre el menú y la barra de Safari, como si el
-      // menú estuviera roto. Fuera de la pantalla no se ve ni molesta.
-      className="fixed inset-x-0 bottom-0 z-40 border-t bg-background/95 pb-[env(safe-area-inset-bottom)] backdrop-blur after:pointer-events-none after:absolute after:inset-x-0 after:top-full after:h-40 after:bg-background md:hidden"
+      // Flota en vez de pegarse al borde: desde iOS 26 la barra de Safari
+      // también flota, la página se ve por debajo y Safari recorta ahí todo lo
+      // fijo, así que un menú pegado al borde queda cortado y no hay cómo
+      // rellenar esa franja.
+      className="fixed inset-x-3 bottom-[max(0.5rem,env(safe-area-inset-bottom))] z-40 rounded-full border bg-popover px-2 shadow-lg shadow-black/40 md:hidden"
     >
       <ul className="grid grid-cols-5">
         {getNavItems(username).map((item) => {
