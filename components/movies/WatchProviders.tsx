@@ -37,7 +37,7 @@ function ProviderList({
       <div className="divide-y border-y">
         {sorted.map(({ provider: p, note }) => {
           const logo = getProviderLogoUrl(p.logo_path, "w92");
-          const href = getProviderLink(p.provider_id, mediaTitle, aggregateLink);
+          const href = getProviderLink(p, mediaTitle, aggregateLink);
           return (
             <a
               key={p.provider_id}
@@ -92,9 +92,12 @@ function rentOrBuy(providers: WatchProvidersByCountry): ProviderEntry[] {
 export function WatchProviders({
   providers,
   title,
+  myPlatformIds,
 }: {
   providers: WatchProvidersByCountry | null;
   title: string;
+  // Las que marcó en su perfil: van primero y aparte
+  myPlatformIds: number[];
 }) {
   const hasAny =
     (providers?.flatrate?.length ?? 0) > 0 ||
@@ -114,12 +117,22 @@ export function WatchProviders({
     );
   }
 
+  const subscriptions = (providers.flatrate ?? []).map((provider) => ({ provider }));
+  const isMine = ({ provider }: ProviderEntry) => myPlatformIds.includes(provider.provider_id);
+  const mine = subscriptions.filter(isMine);
+
   return (
     <section className="space-y-6">
       <h2 className={sectionTitleClass}>Dónde verla</h2>
       <ProviderList
-        title="Suscripción"
-        providers={(providers.flatrate ?? []).map((provider) => ({ provider }))}
+        title="En tus plataformas"
+        providers={mine}
+        mediaTitle={title}
+        aggregateLink={providers.link}
+      />
+      <ProviderList
+        title={mine.length > 0 ? "Otras suscripciones" : "Suscripción"}
+        providers={subscriptions.filter((entry) => !isMine(entry))}
         mediaTitle={title}
         aggregateLink={providers.link}
       />

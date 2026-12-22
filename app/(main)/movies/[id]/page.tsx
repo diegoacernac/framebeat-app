@@ -19,6 +19,7 @@ import { ReviewSection } from "@/components/ratings/ReviewSection";
 import { WatchProviders } from "../../../../components/movies/WatchProviders";
 import { AddToListButton } from "@/components/lists/AddToListButton";
 import { getUserListsWithMedia } from "@/lib/lists";
+import { getUserPlatformIds } from "@/lib/user-platforms";
 import { getPersonDiscoverHref } from "@/lib/discover";
 import { StageTitle } from "@/components/ui/stage-title";
 import { PageTint } from "@/components/layout/PageTint";
@@ -101,6 +102,7 @@ export default async function MoviePage({
   const myLists = user
     ? await getUserListsWithMedia(user.id, "movie", String(tmdbId))
     : [];
+  const myPlatformIds = user ? await getUserPlatformIds(user.id) : [];
 
   const posterUrl = getPosterUrl(movie.poster_path);
   const tint = await getPosterTint(posterUrl);
@@ -192,7 +194,7 @@ export default async function MoviePage({
       <main className="flex-1">
         <WatchAndRate
           id="calificar"
-          providers={<WatchProviders providers={watchProviders} title={movie.title} />}
+          providers={<WatchProviders providers={watchProviders} title={movie.title} myPlatformIds={myPlatformIds} />}
           ticket={
             <RatingTicket
               heading="Tu calificación"

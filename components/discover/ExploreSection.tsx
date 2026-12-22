@@ -1,6 +1,7 @@
 import { discoverMedia } from "@/lib/tmdb";
 import { parseDiscoverParams, type DiscoverSearchParams } from "@/lib/discover";
 import { getSeenIds } from "@/lib/seen";
+import { getUserPlatformIds } from "@/lib/user-platforms";
 import { markRentOrBuyOnly } from "@/lib/rental";
 import { MediaSearch } from "@/components/media/MediaSearch";
 import { DiscoverFilters } from "./DiscoverFilters";
@@ -53,10 +54,11 @@ export async function ExploreSection({
 }) {
   const { kind, filters, people, mood, hasFilters } = parseDiscoverParams(params);
 
-  // TMDB y "qué ya viste" en paralelo: no dependen uno del otro
-  const [discovered, seen] = await Promise.all([
+  // En paralelo: no dependen uno del otro
+  const [discovered, seen, myPlatformIds] = await Promise.all([
     discoverTitles(params).catch(() => null),
     getSeenIds(userId ? [userId] : [], kind),
+    userId ? getUserPlatformIds(userId) : [],
   ]);
   const seenIds = [...seen];
 
@@ -90,6 +92,7 @@ export async function ExploreSection({
             initialKind={kind}
             initialAvailable={filters.available}
             initialProviders={filters.providers}
+            myPlatformIds={myPlatformIds}
             initialMood={mood}
             initialAcclaimed={filters.acclaimed}
             initialDecade={filters.decade}

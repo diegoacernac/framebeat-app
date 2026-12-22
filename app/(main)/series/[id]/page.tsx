@@ -26,6 +26,7 @@ import { WatchProviders } from "@/components/movies/WatchProviders";
 import { SeasonPicker } from "@/components/series/SeasonPicker";
 import { AddToListButton } from "@/components/lists/AddToListButton";
 import { getUserListsWithMedia } from "@/lib/lists";
+import { getUserPlatformIds } from "@/lib/user-platforms";
 import { StageTitle } from "@/components/ui/stage-title";
 import { PageTint } from "@/components/layout/PageTint";
 import { getPosterTint } from "@/lib/poster-tint";
@@ -106,6 +107,7 @@ export default async function SeriesPage({
   const myLists = user
     ? await getUserListsWithMedia(user.id, "tv", String(tvId))
     : [];
+  const myPlatformIds = user ? await getUserPlatformIds(user.id) : [];
 
   const posterUrl = getPosterUrl(tv.poster_path);
   const tint = await getPosterTint(posterUrl);
@@ -178,7 +180,7 @@ export default async function SeriesPage({
       <main className="flex-1">
         <WatchAndRate
           id="temporadas"
-          providers={<WatchProviders providers={watchProviders} title={tv.name} />}
+          providers={<WatchProviders providers={watchProviders} title={tv.name} myPlatformIds={myPlatformIds} />}
           ticket={
             selectedSeason && (
               <>

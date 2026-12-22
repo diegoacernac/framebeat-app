@@ -6,6 +6,7 @@ import {
   timestamp,
   jsonb,
   smallint,
+  integer,
   unique,
   primaryKey,
 } from "drizzle-orm/pg-core";
@@ -24,6 +25,19 @@ export const profiles = pgTable("profiles", {
   bio: text("bio"),
   createdAt: timestamp("created_at").defaultNow().notNull(),
 }).enableRLS();
+
+// Plataformas de streaming que paga cada persona (id de TMDB, ver
+// lib/platforms.ts). Solo cuáles son: nunca cuentas ni contraseñas.
+export const userPlatforms = pgTable(
+  "user_platforms",
+  {
+    userId: uuid("user_id").notNull(),
+    providerId: integer("provider_id").notNull(),
+  },
+  (table) => ({
+    pk: primaryKey({ columns: [table.userId, table.providerId] }),
+  })
+).enableRLS();
 
 export const mediaItems = pgTable(
   "media_items",

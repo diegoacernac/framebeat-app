@@ -1,4 +1,5 @@
 import type { Person } from "@/components/discover/PeopleSearch";
+import { isPlatformId } from "@/lib/platforms";
 
 export type DiscoverKind = "movie" | "tv";
 
@@ -67,7 +68,7 @@ export function parseDiscoverParams(params: DiscoverSearchParams) {
   const kind: DiscoverKind = params.type === "tv" ? "tv" : "movie";
   // Por defecto SOLO lo que tiene dónde verse en Perú; "avail=0" lo desactiva
   const available = params.avail !== "0";
-  const providers = params.providers?.split(",").filter(Boolean) ?? [];
+  const providers = params.providers?.split(",").map(Number).filter(isPlatformId) ?? [];
   const mood = params.mood ?? "";
   const genreSet = MOODS.find((m) => m.id === mood)?.[kind];
   const acclaimed = params.acclaimed === "1";

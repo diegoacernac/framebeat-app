@@ -253,7 +253,7 @@ const TV_EXCLUDED_GENRES = "10767|10763";
 export async function discoverMedia(filters: {
   kind?: "movie" | "tv";
   available?: boolean;
-  providers?: string[];
+  providers?: number[];
   genres: string[];
   genreMatch?: "any" | "all";
   acclaimed?: boolean;

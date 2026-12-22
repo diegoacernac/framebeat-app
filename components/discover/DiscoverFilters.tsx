@@ -7,19 +7,11 @@ import { cn } from "../../lib/utils";
 import { Spinner } from "../ui/spinner";
 import { PeopleSearch, type Person } from "./PeopleSearch";
 import { MOODS, type DiscoverKind } from "@/lib/discover";
+import { PLATFORMS } from "@/lib/platforms";
 import { useRestorableState } from "@/hooks/useRestorableState";
 import { SectionLabel } from "@/components/ui/section-label";
 import { chipClass } from "@/components/ui/chip";
 import { segmentedGroupClass, segmentedItemClass } from "@/components/ui/segmented";
-
-// IDs de TMDB para Perú (son los mismos para películas y series)
-const PLATFORMS = [
-  { id: "8", name: "Netflix" },
-  { id: "119", name: "Prime" },
-  { id: "337", name: "Disney+" },
-  { id: "350", name: "Apple TV+" },
-  { id: "384", name: "HBO/Max" },
-];
 
 const DECADES = [
   { id: "90s",   label: "90s" },
@@ -42,12 +34,14 @@ const KINDS: { id: DiscoverKind; label: string; icon: typeof FilmSlateIcon }[] =
 type FilterPanelProps = {
   initialKind: DiscoverKind;
   initialAvailable: boolean;
-  initialProviders: string[];
+  initialProviders: number[];
   initialMood: string;
   initialAcclaimed: boolean;
   initialDecade: string;
   initialRuntime: string;
   initialPeople: Person[];
+  // Las que marcó en su perfil; vacío si no marcó ninguna o no hay sesión
+  myPlatformIds: number[];
   // Si la página ya llega con resultados, los filtros arrancan plegados
   // para que lo primero que se vea sean las películas
   initialCollapsed: boolean;
@@ -91,6 +85,7 @@ function FilterPanel({
   initialDecade,
   initialRuntime,
   initialPeople,
+  myPlatformIds,
   initialCollapsed,
   onApply,
 }: FilterPanelProps) {
@@ -98,7 +93,7 @@ function FilterPanel({
   const pathname = usePathname();
   const [kind, setKind] = useState<DiscoverKind>(initialKind);
   const [available, setAvailable] = useState(initialAvailable);
-  const [providers, setProviders] = useState<Set<string>>(new Set(initialProviders));
+  const [providers, setProviders] = useState<Set<number>>(new Set(initialProviders));
   const [acclaimed, setAcclaimed] = useState(initialAcclaimed);
   const [decade, setDecade] = useState(initialDecade);
   const [runtime, setRuntime] = useState(initialRuntime);
@@ -117,7 +112,7 @@ function FilterPanel({
     if (next === "tv" && !MOODS.find((m) => m.id === mood)?.tv) setMood("");
   }
 
-  function toggleProvider(id: string) {
+  function toggleProvider(id: number) {
     setProviders((prev) => {
       const next = new Set(prev);
       if (next.has(id)) next.delete(id);
@@ -125,6 +120,10 @@ function FilterPanel({
       return next;
     });
   }
+
+  const hasMyPlatforms = myPlatformIds.length > 0;
+  const isOnlyMine =
+    hasMyPlatforms && providers.size === myPlatformIds.length && myPlatformIds.every((id) => providers.has(id));
 
   function buildParams() {
     const p = new URLSearchParams();
@@ -165,7 +164,8 @@ function FilterPanel({
   // Resumen para la barra plegada: "Christopher Nolan · Netflix · 2010s"
   const summary = [
     ...(!isTv ? people.map((p) => p.name) : []),
-    ...PLATFORMS.filter((p) => providers.has(p.id)).map((p) => p.name),
+    // Con "Solo en mis plataformas" ya lo dice ese botón
+    ...(isOnlyMine ? [] : PLATFORMS.filter((p) => providers.has(p.id)).map((p) => p.name)),
     MOODS.find((m) => m.id === mood)?.label,
     DECADES.find((d) => d.id === decade)?.label,
     !isTv ? RUNTIMES.find((r) => r.id === runtime)?.label.replace(/\s+/g, " ") : undefined,
@@ -221,6 +221,17 @@ function FilterPanel({
           <CaretDownIcon size={14} className={cn("transition-transform", open && "rotate-180")} />
         </button>
       </div>
+
+      {hasMyPlatforms && (
+        <button
+          type="button"
+          onClick={() => setProviders(new Set(isOnlyMine ? [] : myPlatformIds))}
+          aria-pressed={isOnlyMine}
+          className={pillClass(isOnlyMine)}
+        >
+          {isOnlyMine ? "✓ " : ""}Solo en mis plataformas
+        </button>
+      )}
 
       {/* Plegado: una línea con lo que está aplicado (clic para editar) */}
       {!open && (

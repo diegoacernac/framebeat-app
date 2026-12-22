@@ -1,10 +1,12 @@
 import { and, desc, eq } from "drizzle-orm";
 import { notFound } from "next/navigation";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { MyPlatforms } from "@/components/profile/MyPlatforms";
 import { ProfileRatingsTabs } from "@/components/profile/ProfileRatingsTabs";
 import { db } from "@/lib/db";
 import { mediaItems, profiles, ratings } from "@/lib/db/schema";
 import { createClient } from "@/lib/supabase/server";
+import { getPlatformOptions, getUserPlatformIds } from "@/lib/user-platforms";
 import { ratingVisibleTo, sharesAnyList } from "@/lib/visibility";
 
 export default async function ProfilePage({
@@ -62,6 +64,10 @@ export default async function ProfilePage({
     )
     .orderBy(desc(ratings.createdAt));
 
+  const platforms = isOwnProfile
+    ? await Promise.all([getPlatformOptions(), getUserPlatformIds(viewer.id)])
+    : null;
+
   // El año lo guardan todos los botones de calificar en metadata.year
   const withYear = (rows: typeof movieRatings) =>
     rows.map(({ metadata, ...row }) => ({
@@ -94,6 +100,8 @@ export default async function ProfilePage({
           Solo ves lo que calificó de títulos que están en listas que compartes con esta persona.
         </p>
       )}
+
+      {platforms && <MyPlatforms options={platforms[0]} initialSelectedIds={platforms[1]} />}
 
       <ProfileRatingsTabs
         movieRatings={withYear(movieRatings)}

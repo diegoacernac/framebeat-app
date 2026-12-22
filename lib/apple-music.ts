@@ -29,9 +29,10 @@ export type AlbumDetail = Album & {
   tracks: AlbumTrack[];
 };
 
-type ItunesCollection = {
+export type ItunesCollection = {
   wrapperType: "collection";
   collectionId: number;
+  artistId?: number;
   collectionName: string;
   artistName: string;
   releaseDate?: string;
@@ -47,6 +48,13 @@ type ItunesTrack = {
   trackName: string;
   trackTimeMillis?: number;
   previewUrl?: string;
+};
+
+type ItunesSong = {
+  // Falta en algunos videos y canciones sueltas
+  collectionId?: number;
+  artistId?: number;
+  artistName: string;
 };
 
 type ChartAlbum = {
@@ -70,7 +78,7 @@ function resizeCover(url: string | undefined, size: number) {
 
 const COVER_SIZE = 600;
 
-function toAlbum(item: ItunesCollection): Album {
+export function toAlbum(item: ItunesCollection): Album {
   return {
     id: String(item.collectionId),
     name: item.collectionName,
@@ -80,15 +88,24 @@ function toAlbum(item: ItunesCollection): Album {
   };
 }
 
-async function searchCollections(term: string, limit: number) {
-  const params = new URLSearchParams({ term, entity: "album", country: COUNTRY, limit: String(limit) });
-  const data = await appleFetch<{ results: ItunesCollection[] }>(`${ITUNES_API}/search?${params}`);
+async function searchCatalog<T>(entity: "album" | "song", term: string, limit: number) {
+  const params = new URLSearchParams({ term, entity, country: COUNTRY, limit: String(limit) });
+  const data = await appleFetch<{ results: T[] }>(`${ITUNES_API}/search?${params}`);
   return data.results;
 }
 
-export async function searchAlbums(query: string): Promise<Album[]> {
-  if (!query.trim()) return [];
-  return (await searchCollections(query.trim(), 20)).map(toAlbum);
+export const searchCollections = (term: string, limit: number) =>
+  searchCatalog<ItunesCollection>("album", term, limit);
+
+export const searchSongs = (term: string, limit: number) => searchCatalog<ItunesSong>("song", term, limit);
+
+// Acepta ids de álbumes y de artistas: de un artista devuelve su discografía
+export async function lookupAlbums(ids: number[]) {
+  const params = new URLSearchParams({ id: ids.join(","), entity: "album", country: COUNTRY, limit: "200" });
+  const data = await appleFetch<{ results: (ItunesCollection | { wrapperType: "artist" })[] }>(
+    `${ITUNES_API}/lookup?${params}`
+  );
+  return data.results.filter((result) => result.wrapperType === "collection");
 }
 
 export async function getTopAlbums(): Promise<Album[]> {
@@ -131,11 +148,11 @@ export async function getAlbum(id: string): Promise<AlbumDetail | null> {
   };
 }
 
-const normalize = (text: string) =>
+export const normalize = (text: string) =>
   text.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
 
 const SOUNDTRACK_WORDS = /soundtrack|score|motion picture|music from|banda sonora|original series/i;
-const COVER_VERSION_WORDS = /tribute|karaoke|piano|cover|inspired|arr\.|lullaby|lofi|lo-fi|8-bit|epic version/i;
+export const COVER_VERSION_WORDS = /tribute|karaoke|piano|cover|inspired|arr\.|lullaby|lofi|lo-fi|8-bit|epic version/i;
 const MIN_SCORE = 4;
 const MIN_TRACKS = 4;
 
