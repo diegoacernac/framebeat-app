@@ -1,29 +1,33 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { PauseIcon, PlayIcon } from "@phosphor-icons/react/dist/ssr";
+import { sectionTitleClass } from "@/components/layout/FullSection";
 import { StageTitle } from "@/components/ui/stage-title";
 import { usePreviewPlayer } from "@/hooks/usePreviewPlayer";
-import type { AlbumDetail } from "@/lib/apple-music";
+import { splitAlbumName, type AlbumDetail } from "@/lib/apple-music";
+import { PlayButton } from "./PlayButton";
 import { Projection } from "./Projection";
 import { Stage } from "./Stage";
 import { TrackList } from "./TrackList";
+import { WatchAndRate } from "./WatchAndRate";
 
-// "Interstellar (Original Motion Picture Soundtrack) [Expanded Edition]" →
-// el nombre en grande y la edición aparte, en letra normal
-function splitAlbumName(name: string) {
-  const editionStart = name.search(/\s[([]/);
-  return editionStart > 0
-    ? { title: name.slice(0, editionStart), edition: name.slice(editionStart + 1) }
-    : { title: name, edition: null };
-}
-
-// Cabecera y canciones de un álbum: comparten el mismo reproductor
-export function AlbumPlayer({ album, actions }: { album: AlbumDetail; actions: ReactNode }) {
+// Ficha de un álbum: la portada y las canciones comparten el mismo reproductor
+export function AlbumPlayer({
+  album,
+  actions,
+  rateId,
+  ticket,
+}: {
+  album: AlbumDetail;
+  actions: ReactNode;
+  // Ancla del atajo "Calificar"
+  rateId: string;
+  // La entrada para calificar y las reseñas
+  ticket: ReactNode;
+}) {
   const { playingId, play, stop } = usePreviewPlayer();
   const { title, edition } = splitAlbumName(album.name);
   const isPlaying = playingId !== null;
-  const ToggleIcon = isPlaying ? PauseIcon : PlayIcon;
 
   return (
     <>
@@ -40,13 +44,7 @@ export function AlbumPlayer({ album, actions }: { album: AlbumDetail; actions: R
         }
         body={
           <>
-            <button
-              type="button"
-              onClick={() => (isPlaying ? stop() : play(album.tracks))}
-              className="flex h-11 items-center gap-2.5 self-start rounded-full bg-foreground pl-4 pr-5 text-base font-bold text-background focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-            >
-              <ToggleIcon size={18} weight="fill" /> {isPlaying ? "Pausar" : "Escuchar"}
-            </button>
+            <PlayButton isPlaying={isPlaying} onToggle={() => (isPlaying ? stop() : play(album.tracks))} />
             <div className="flex flex-wrap items-start gap-2">{actions}</div>
           </>
         }
@@ -61,15 +59,25 @@ export function AlbumPlayer({ album, actions }: { album: AlbumDetail; actions: R
         }
       />
 
-      <section className="mx-auto w-full max-w-4xl space-y-3 px-4 sm:px-8 lg:max-w-page">
-        <h2 className="text-xl font-semibold">Canciones</h2>
-        <TrackList
-          tracks={album.tracks}
-          playingId={playingId}
-          onToggle={(track) => (track.id === playingId ? stop() : play(album.tracks, track.id))}
+      <main className="flex-1">
+        <WatchAndRate
+          id={rateId}
+          providers={
+            <div className="space-y-4">
+              <h2 className={sectionTitleClass}>Canciones</h2>
+              <TrackList
+                tracks={album.tracks}
+                playingId={playingId}
+                onToggle={(track) => (track.id === playingId ? stop() : play(album.tracks, track.id))}
+              />
+              <p className="text-xs text-muted-foreground">Fragmentos de 30 segundos, cortesía de iTunes.</p>
+            </div>
+          }
+          ticket={ticket}
+          // Van con la entrada: la columna de canciones ya es larga
+          reviews={null}
         />
-        <p className="text-xs text-muted-foreground">Fragmentos de 30 segundos, cortesía de iTunes.</p>
-      </section>
+      </main>
     </>
   );
 }

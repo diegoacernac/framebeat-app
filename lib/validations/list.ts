@@ -1,4 +1,5 @@
 import z from "zod";
+import { mediaItemFields } from "./media-item";
 import { usernameSchema } from "./username";
 
 export const createListSchema = z.object({
@@ -6,13 +7,7 @@ export const createListSchema = z.object({
   description: z.string().max(1000).optional().nullable(),
 });
 
-export const addListItemSchema = z.object({
-  mediaType: z.enum(["movie", "album", "tv"]),
-  externalId: z.string().min(1),
-  title: z.string().min(1),
-  posterUrl: z.string().nullable().optional(),
-  metadata: z.record(z.string(), z.unknown()).optional(),
-});
+export const addListItemSchema = z.object(mediaItemFields);
 
 export const inviteMemberSchema = z.object({
   username: usernameSchema,

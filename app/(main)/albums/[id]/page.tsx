@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { eq, and } from "drizzle-orm";
 import { ratingVisibleTo } from "@/lib/visibility";
 import { notFound } from "next/navigation";
@@ -9,11 +8,17 @@ import { db } from "@/lib/db";
 import { mediaItems, ratings, profiles } from "@/lib/db/schema";
 import { createClient } from "@/lib/supabase/server";
 import { RatingForm } from "@/components/ratings/RatingForm";
-import { ReviewList } from "@/components/ratings/ReviewList";
+import { RateShortcut } from "@/components/ratings/RateShortcut";
+import { RatingTicket, TICKET_STAR_SIZE } from "@/components/ratings/RatingTicket";
+import { ReviewSection } from "@/components/ratings/ReviewSection";
 import { Button } from "@/components/ui/button";
 import { PageTint } from "@/components/layout/PageTint";
 import { AlbumPlayer } from "@/components/media/AlbumPlayer";
+import { SaveAlbumButton } from "@/components/music/SaveAlbumButton";
 import { AddToListButton } from "@/components/lists/AddToListButton";
+import { hasUserAlbum } from "@/lib/user-albums";
+
+const RATE_ID = "calificar";
 
 export default async function AlbumPage({
   params,
@@ -72,9 +77,10 @@ export default async function AlbumPage({
     }
   }
 
-  const [tint, myLists] = await Promise.all([
+  const [tint, myLists, isSaved] = await Promise.all([
     getPosterTint(album.coverUrl),
     user ? getUserListsWithMedia(user.id, "album", id) : [],
+    user ? hasUserAlbum(user.id, id) : false,
   ]);
   const { name, artist, year, coverUrl, trackCount, appleMusicUrl } = album;
 
@@ -83,64 +89,56 @@ export default async function AlbumPage({
       <PageTint tint={tint} />
       <AlbumPlayer
         album={album}
+        rateId={RATE_ID}
         actions={
           <>
+            {user && <SaveAlbumButton albumId={id} initialIsSaved={isSaved} />}
             <Button asChild variant="outline">
               <a href={appleMusicUrl} target="_blank" rel="noopener noreferrer">
                 Abrir en Apple Music
               </a>
             </Button>
             {user && (
-              <AddToListButton
-                lists={myLists}
-                mediaType="album"
-                externalId={id}
-                title={name}
-                posterUrl={coverUrl}
-                metadata={{ artist, year }}
-              />
+              <>
+                <AddToListButton
+                  lists={myLists}
+                  mediaType="album"
+                  externalId={id}
+                  title={name}
+                  posterUrl={coverUrl}
+                  metadata={{ artist, year }}
+                />
+                <RateShortcut href={`#${RATE_ID}`} stars={userRating?.stars ?? null} />
+              </>
             )}
           </>
         }
+        ticket={
+          <>
+            <RatingTicket
+              heading="Tu calificación"
+              detail={[name, artist].join(", ")}
+              posterUrl={coverUrl}
+            >
+              {user && (
+                <RatingForm
+                  mediaType="album"
+                  externalId={id}
+                  title={name}
+                  posterUrl={coverUrl}
+                  metadata={{ artist, year, trackCount, appleMusicUrl }}
+                  initialStars={userRating?.stars ?? 0}
+                  initialReview={userRating?.review}
+                  ratingId={userRating?.id}
+                  starSize={TICKET_STAR_SIZE}
+                />
+              )}
+            </RatingTicket>
+            {/* Sin sesión no hay reseñas que mostrar: son privadas */}
+            {user && <ReviewSection reviews={allReviews} />}
+          </>
+        }
       />
-
-      <main className="mx-auto w-full max-w-4xl flex-1 px-4 pb-8 sm:px-8 lg:max-w-page">
-      {user ? (
-        <section className="mt-10 space-y-4">
-          <h2 className="text-xl font-semibold">Tu calificación</h2>
-          <RatingForm
-            mediaType="album"
-            externalId={id}
-            title={name}
-            posterUrl={coverUrl}
-            metadata={{ artist, year, trackCount, appleMusicUrl }}
-            initialStars={userRating?.stars ?? 0}
-            initialReview={userRating?.review}
-            ratingId={userRating?.id}
-          />
-        </section>
-      ) : (
-        <p className="mt-10 text-sm text-muted-foreground">
-          <Link href="/login" className="underline">
-            Inicia sesión
-          </Link>{" "}
-          para calificar.
-        </p>
-      )}
-
-      {/* Sin sesión no hay reseñas que mostrar: son privadas */}
-      {user && (
-        <section className="mt-10 space-y-4">
-          <div className="space-y-1">
-            <h2 className="text-xl font-semibold">Reseñas</h2>
-            <p className="text-xs text-muted-foreground">
-              Solo ves tus reseñas y las de quienes comparten contigo una lista con este título.
-            </p>
-          </div>
-          <ReviewList reviews={allReviews} />
-        </section>
-      )}
-      </main>
     </>
   );
 }

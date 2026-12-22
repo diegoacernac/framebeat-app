@@ -1,11 +1,11 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
-import { FilmSlateIcon, MagnifyingGlassIcon, TelevisionSimpleIcon, XIcon } from "@phosphor-icons/react/dist/ssr";
+import { FilmSlateIcon, TelevisionSimpleIcon } from "@phosphor-icons/react/dist/ssr";
 import { sectionTitleClass } from "@/components/layout/FullSection";
 import { PosterTile, PosterTileSkeletons } from "@/components/media/PosterSheet";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import { SearchField } from "@/components/ui/search-field";
 import { segmentedGroupClass, segmentedItemClass } from "@/components/ui/segmented";
 import { mediaKey, useAddToList, type AddableMedia } from "@/hooks/useAddToList";
 import { useDebouncedFetch } from "@/hooks/useDebouncedFetch";
@@ -109,31 +109,12 @@ export function ListAddSection({ listId, existingKeys }: { listId: string; exist
             </button>
           ))}
         </div>
-        <div className="relative w-full min-[50rem]:w-auto min-[50rem]:flex-1">
-          <MagnifyingGlassIcon
-            size={18}
-            className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-muted-foreground"
-          />
-          <Input
-            placeholder={kind === "tv" ? "Buscar una serie" : "Buscar una película"}
-            aria-label={kind === "tv" ? "Buscar una serie para añadir" : "Buscar una película para añadir"}
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            className="h-12 px-11 text-base md:h-12 md:text-base"
-          />
-          {/* Los resultados se quedan al añadir (para elegir varios de la misma
-              búsqueda): se limpian a mano */}
-          {query && (
-            <button
-              type="button"
-              onClick={() => setQuery("")}
-              aria-label="Limpiar búsqueda"
-              className="absolute right-0 top-0 flex size-12 items-center justify-center text-muted-foreground transition-colors hover:text-foreground"
-            >
-              <XIcon size={16} />
-            </button>
-          )}
-        </div>
+        <SearchField
+          placeholder={kind === "tv" ? "Buscar una serie" : "Buscar una película"}
+          label={kind === "tv" ? "Buscar una serie para añadir" : "Buscar una película para añadir"}
+          value={query}
+          onChange={setQuery}
+        />
       </div>
 
       {feedback && (

@@ -1,16 +1,33 @@
-import { AlbumSearch } from "@/components/media/AlbumSearch";
+import { AlbumDiscover } from "@/components/music/AlbumDiscover";
+import { AlbumWall } from "@/components/music/AlbumWall";
+import { MusicStage } from "@/components/music/MusicStage";
 import { getTopAlbums } from "@/lib/apple-music";
+import { getStageAlbums } from "@/lib/stage-albums";
+import { createClient } from "@/lib/supabase/server";
+import { getUserAlbums } from "@/lib/user-albums";
+
+const DISCOVER_ID = "descubrir";
 
 export default async function MusicPage() {
-  const topAlbums = await getTopAlbums().catch(() => []);
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  const [topAlbums, collection] = await Promise.all([
+    getTopAlbums().catch(() => []),
+    user ? getUserAlbums(user.id) : [],
+  ]);
+  const hasCollection = collection.length > 0;
+  const source = hasCollection ? "De tu colección" : "Lo más escuchado en Perú";
+  const { albums, openingId } = await getStageAlbums(hasCollection ? collection : topAlbums);
 
   return (
-    // overflow-x-clip: las portadas van de borde a borde (ver PosterSheet)
-    <div className="flex flex-1 flex-col overflow-x-clip">
-      <main className="mx-auto w-full max-w-4xl flex-1 space-y-6 p-4 sm:p-8 lg:max-w-page">
-        <h1 className="text-2xl font-semibold">Música</h1>
-        <AlbumSearch topAlbums={topAlbums} />
-      </main>
-    </div>
+    // overflow-x-clip: las portadas de los bordes crecen al pasar el mouse
+    <main className="flex-1 overflow-x-clip">
+      {/* key: al guardar el primer álbum la portada pasa a ser la colección */}
+      {openingId && <MusicStage key={source} albums={albums} openingId={openingId} source={source} />}
+      {hasCollection && <AlbumWall albums={collection} addHref={`#${DISCOVER_ID}`} />}
+      <AlbumDiscover id={DISCOVER_ID} topAlbums={topAlbums} savedIds={user && collection.map(({ id }) => id)} />
+    </main>
   );
 }

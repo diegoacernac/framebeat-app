@@ -1,30 +1,21 @@
-import Image from "next/image";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { eq } from "drizzle-orm";
 import { db } from "@/lib/db";
 import { sharedLists } from "@/lib/db/schema";
+import { getComparedTitles } from "@/lib/compared-titles";
 import { getListComparison } from "@/lib/list-compare";
 import { createClient } from "@/lib/supabase/server";
-import { getMediaHref } from "@/lib/media";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { SectionLabel } from "@/components/ui/section-label";
+import { CompareStage } from "@/components/compare/CompareStage";
+import { sectionTitleClass } from "@/components/layout/FullSection";
+import { FullRowGrid } from "@/components/lists/FullRowGrid";
+import { SeenItemCard } from "@/components/lists/SeenItemCard";
+import { StageTitle } from "@/components/ui/stage-title";
 
 // Comparar gustos entre los miembros de UNA lista, solo sobre sus títulos.
 // Es la versión con sentido de las viejas "estadísticas de pareja": aquí
 // está claro con quién comparas y sobre qué. Todo lo que se muestra ya era
 // visible para los miembros (ver lib/visibility.ts).
-
-function Stars({ value }: { value: number }) {
-  const full = Math.round(value);
-  return (
-    <span className="whitespace-nowrap tracking-wider" aria-label={`${value.toFixed(1)} de 5 estrellas`}>
-      <span className="text-primary">{"★".repeat(full)}</span>
-      <span className="text-foreground/20">{"★".repeat(5 - full)}</span>
-    </span>
-  );
-}
-
 export default async function CompareListPage({ params }: { params: Promise<{ id: string }> }) {
   const { id: listId } = await params;
   const supabase = await createClient();
@@ -37,134 +28,85 @@ export default async function CompareListPage({ params }: { params: Promise<{ id
     db.query.sharedLists.findFirst({ where: eq(sharedLists.id, listId) }),
     getListComparison(listId),
   ]);
-  const { members, items, rows, shared, agreements, mostDivisive, summaries } = comparison;
+  const { members, items, rows, shared, agreements, summaries } = comparison;
   // Solo miembros que aceptaron: los demás no saben que la lista existe
   if (!list || !members.some((m) => m.userId === user.id)) notFound();
 
-  return (
-    <main className="mx-auto w-full max-w-4xl flex-1 space-y-8 p-4 sm:p-8 lg:max-w-page animate-in fade-in duration-300">
-      <div className="space-y-2">
-        <Link href={`/lists/${listId}`} className="text-xs text-muted-foreground hover:underline">
-          ← {list.title}
-        </Link>
-        <h1 className="text-2xl font-semibold">Comparar gustos</h1>
-        <p className="text-sm text-muted-foreground">Solo sobre los {items.length} títulos de esta lista.</p>
-      </div>
+  const titles = await getComparedTitles(rows);
 
-      {/* Cada miembro: cuántos calificó y su promedio en esta lista */}
-      <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        {members.map((m) => {
-          const { rated, average } = summaries.get(m.userId)!;
-          return (
-            <li key={m.userId} className="flex items-center gap-3 border bg-card p-4">
-              <Avatar className="size-10">
-                {m.avatarUrl && <AvatarImage src={m.avatarUrl} alt={`@${m.username}`} />}
-                <AvatarFallback>{m.username.slice(0, 2).toUpperCase()}</AvatarFallback>
-              </Avatar>
-              <div className="min-w-0 text-sm">
-                <p className="truncate font-medium">
-                  @{m.username}
-                  {m.userId === user.id && <span className="font-normal text-muted-foreground"> (tú)</span>}
-                </p>
-                <p className="text-xs text-muted-foreground">
-                  {rated}/{items.length} calificadas
-                  {average !== null && <span className="text-primary"> · ★ {average.toFixed(1)}</span>}
-                </p>
-              </div>
-            </li>
-          );
-        })}
-      </ul>
-
-      {shared.length === 0 ? (
-        <p className="border bg-card p-5 font-sans text-sm text-muted-foreground">
-          Todavía no hay títulos calificados por más de una persona. Cuando al menos dos califiquen el mismo, aquí verán en qué coinciden.
-        </p>
-      ) : (
-        <div className="grid gap-4 md:grid-cols-2">
-          {/* Coincidencia: misma nota (en series, promedios a menos de media estrella) */}
-          <section className="space-y-3 border bg-card p-5">
-            <SectionLabel as="p">Coinciden</SectionLabel>
-            <p className="text-3xl font-bold tabular-nums">
-              {agreements}
-              <span className="text-lg font-normal text-muted-foreground"> de {shared.length}</span>
-            </p>
-            <div className="h-1.5 overflow-hidden bg-muted">
-              <div className="h-full bg-primary" style={{ width: `${(agreements / shared.length) * 100}%` }} />
-            </div>
-            <p className="text-xs text-muted-foreground">Títulos calificados por dos o más, con la misma nota.</p>
-          </section>
-
-          <section className="space-y-3 border bg-card p-5">
-            <SectionLabel as="p">La que más divide</SectionLabel>
-            {mostDivisive ? (
-              <Link href={getMediaHref(mostDivisive.type, mostDivisive.externalId)} className="group flex gap-4">
-                <div className="relative aspect-[2/3] w-14 shrink-0 overflow-hidden bg-muted">
-                  {mostDivisive.posterUrl && (
-                    <Image src={mostDivisive.posterUrl} alt="" fill sizes="56px" className="object-cover" />
-                  )}
-                </div>
-                <div className="min-w-0 space-y-1.5 text-sm">
-                  <p className="font-medium group-hover:underline">{mostDivisive.title}</p>
-                  {members
-                    .filter((m) => mostDivisive.byMember.has(m.userId))
-                    .map((m) => (
-                      <p key={m.userId} className="flex items-center gap-2 text-xs">
-                        <span className="w-24 truncate text-muted-foreground">@{m.username}</span>
-                        <Stars value={mostDivisive.byMember.get(m.userId)!} />
-                      </p>
-                    ))}
-                </div>
-              </Link>
-            ) : (
-              <p className="text-sm text-muted-foreground">
-                Ninguna: en todo lo que calificaron juntos están de acuerdo. ¡Qué sintonía!
-              </p>
-            )}
-          </section>
+  const head = (
+    <>
+      <Link href={`/lists/${listId}`} className="inline-block text-sm text-muted-foreground hover:text-foreground">
+        ← {list.title}
+      </Link>
+      <StageTitle title="Comparar gustos" />
+      {shared.length > 0 ? (
+        <div className="space-y-2 pt-2">
+          <p>
+            Coinciden en{" "}
+            <b className="text-primary">
+              {agreements} de {shared.length}
+            </b>{" "}
+            <span className="text-muted-foreground">que calificaron dos o más</span>
+          </p>
+          <div className="h-1.5 bg-foreground/15">
+            <div className="h-full bg-primary" style={{ width: `${(agreements / shared.length) * 100}%` }} />
+          </div>
         </div>
+      ) : (
+        <p className="max-w-[68ch] font-sans text-[15px] text-foreground/75">
+          {items.length > 0
+            ? "Cuando dos califiquen el mismo título, aquí verán en qué coinciden."
+            : "Esta lista todavía no tiene títulos para comparar."}
+        </p>
       )}
+    </>
+  );
 
-      {/* Detalle por título: en móvil cada fila apila las notas debajo del título */}
-      {items.length > 0 && (
-        <section className="space-y-3">
-          <SectionLabel as="p">Título por título</SectionLabel>
-          <ul className="divide-y border-y">
-            {rows.map((r) => (
-              <li key={r.mediaItemId} className="flex gap-3 py-3">
-                <div className="relative aspect-[2/3] w-10 shrink-0 overflow-hidden bg-muted">
-                  {r.posterUrl && <Image src={r.posterUrl} alt="" fill sizes="40px" className="object-cover" />}
-                </div>
-                <div className="min-w-0 flex-1 space-y-1.5">
-                  <Link href={getMediaHref(r.type, r.externalId)} className="text-sm font-medium hover:underline">
-                    {r.title}
-                  </Link>
-                  {r.byMember.size === 0 ? (
-                    <p className="text-xs text-muted-foreground">Nadie la calificó todavía</p>
-                  ) : (
-                    <div className="flex flex-wrap gap-x-5 gap-y-1 text-xs">
-                      {members.map((m) => (
-                        <span key={m.userId} className="flex items-center gap-1.5">
-                          <span className="text-muted-foreground">@{m.username}</span>
-                          {r.byMember.has(m.userId) ? (
-                            <Stars value={r.byMember.get(m.userId)!} />
-                          ) : (
-                            <span className="text-foreground/30">—</span>
-                          )}
-                        </span>
-                      ))}
-                    </div>
-                  )}
-                </div>
-                {r.spread !== null && r.spread >= 1 && (
-                  <span className="self-start whitespace-nowrap text-xs text-primary/90">
-                    {r.spread.toFixed(r.spread % 1 ? 1 : 0)}★ de diferencia
-                  </span>
-                )}
-              </li>
-            ))}
-          </ul>
-        </section>
+  return (
+    <main className="flex w-full flex-1 flex-col overflow-x-clip animate-in fade-in duration-300">
+      {titles.length === 0 ? (
+        <div className="space-y-4 px-[var(--gutter)] pt-8">{head}</div>
+      ) : (
+        <>
+          <CompareStage
+            titles={titles}
+            head={head}
+            members={members.map(({ userId, username, avatarUrl }) => {
+              const { rated, average } = summaries.get(userId)!;
+              return {
+                userId,
+                username,
+                avatarUrl,
+                isViewer: userId === user.id,
+                summary: `${rated} de ${items.length}${average === null ? "" : `, promedio ★ ${average.toFixed(1)}`}`,
+              };
+            })}
+          />
+          <section className="reveal-on-enter space-y-8 px-[var(--gutter)] py-14">
+            <h2 className={sectionTitleClass}>Título por título</h2>
+            <FullRowGrid
+              items={titles}
+              maxPerRow={3}
+              className="gap-x-[3vw] gap-y-8"
+              renderItem={(title) => (
+                <SeenItemCard
+                  item={title}
+                  ratings={members
+                    .filter(({ userId }) => userId in title.stars)
+                    .map(({ userId, username }) => ({
+                      userId,
+                      username,
+                      stars: Number(title.stars[userId].toFixed(1)),
+                      review: null,
+                    }))}
+                >
+                  <p className="text-xs text-muted-foreground">{title.verdict}</p>
+                </SeenItemCard>
+              )}
+            />
+          </section>
+        </>
       )}
     </main>
   );

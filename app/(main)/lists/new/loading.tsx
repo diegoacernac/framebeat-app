@@ -1,28 +1,19 @@
+import { SuggestionStrip } from "@/components/lists/SuggestionStrip";
 import { Skeleton } from "@/components/ui/skeleton";
 
-// Misma estructura que el formulario: editor a la izquierda, vista previa a
-// la derecha (debajo en móvil)
 export default function Loading() {
   return (
     <main
       role="status"
       aria-label="Cargando formulario"
-      className="mx-auto grid w-full max-w-4xl flex-1 gap-10 p-4 pt-8 sm:p-8 sm:pt-12 lg:max-w-page lg:grid-cols-[minmax(0,1fr)_380px] lg:gap-14"
+      className="flex w-full flex-1 flex-col min-[50rem]:min-h-[calc(100svh-var(--header-height))]"
     >
-      <div className="space-y-6">
-        <div className="space-y-3">
-          <Skeleton className="h-3 w-24" />
-          <Skeleton className="h-10 w-3/4 sm:h-14" />
-          <Skeleton className="h-5 w-2/3" />
-        </div>
-        <div className="flex flex-wrap gap-2 border-t pt-6">
-          {[150, 90, 130, 140, 160, 170].map((w, i) => (
-            <Skeleton key={i} className="h-7" style={{ width: w }} />
-          ))}
-        </div>
-        <Skeleton className="h-9 w-32" />
+      <div className="flex flex-1 flex-col justify-center gap-8 px-[var(--gutter)] py-10">
+        <Skeleton className="h-16 w-3/4 min-[50rem]:h-24" />
+        <Skeleton className="h-6 w-1/2" />
+        <Skeleton className="h-11 w-36" />
       </div>
-      <Skeleton className="h-48" />
+      <SuggestionStrip groups={[]} isLoading={false} hasText={false} />
       <span className="sr-only">Cargando…</span>
     </main>
   );

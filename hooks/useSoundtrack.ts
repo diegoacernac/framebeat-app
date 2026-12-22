@@ -4,11 +4,11 @@ import { useEffect, useRef, useState } from "react";
 import type { AlbumDetail } from "@/lib/apple-music";
 import { usePreviewPlayer } from "./usePreviewPlayer";
 
-export type SoundtrackSource = { kind: "movie" | "tv"; id: number };
+export type SoundtrackSource = { kind: "movie" | "tv" | "album"; id: number | string };
 
 type SoundtrackStatus = "idle" | "loading" | "ready" | "missing" | "error";
 
-// Busca la banda sonora recién al pulsar "Escuchar": Apple limita las consultas
+// Busca la banda sonora de un título, o las canciones de un álbum, recién al pulsar "Escuchar": Apple limita las consultas
 // por minuto y así la ficha no carga más lento.
 export function useSoundtrack() {
   const [status, setStatus] = useState<SoundtrackStatus>("idle");

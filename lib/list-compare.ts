@@ -2,6 +2,10 @@ import { and, eq, inArray, like, or } from "drizzle-orm";
 import { db as defaultDb } from "@/lib/db";
 import { listItems, listMembers, mediaItems, profiles, ratings } from "@/lib/db/schema";
 
+// Diferencia desde la que ya no es la misma nota: en series se comparan
+// promedios, que casi nunca son iguales
+export const SAME_RATING_SPREAD = 0.5;
+
 // Datos de "Comparar gustos" de una lista: miembros que aceptaron, y para
 // cada título de la lista la nota de cada uno. Solo títulos de la lista, así
 // que todo ya era visible entre los miembros (ver lib/visibility.ts).
@@ -69,9 +73,7 @@ export async function getListComparison(listId: string, db = defaultDb) {
     .sort((a, b) => (b.spread ?? -1) - (a.spread ?? -1) || b.byMember.size - a.byMember.size);
 
   const shared = rows.filter((r) => r.spread !== null);
-  // Coinciden: misma nota (en series, promedios a menos de media estrella)
-  const agreements = shared.filter((r) => r.spread! < 0.5).length;
-  const mostDivisive = shared[0] && shared[0].spread! >= 1 ? shared[0] : null;
+  const agreements = shared.filter((r) => r.spread! < SAME_RATING_SPREAD).length;
 
   const summaries = new Map(
     members.map((m) => {
@@ -83,5 +85,5 @@ export async function getListComparison(listId: string, db = defaultDb) {
     })
   );
 
-  return { members, items, rows, shared, agreements, mostDivisive, summaries };
+  return { members, items, rows, shared, agreements, summaries };
 }

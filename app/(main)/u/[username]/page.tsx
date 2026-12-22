@@ -6,7 +6,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { StageTitle } from "@/components/ui/stage-title";
 import { MyPlatforms } from "@/components/profile/MyPlatforms";
 import { ProfileStage } from "@/components/profile/ProfileStage";
-import { RatingsByStars } from "@/components/profile/RatingsByStars";
+import { getAverageStars, RatingsByStars } from "@/components/profile/RatingsByStars";
 import { RatingSummary } from "@/components/profile/RatingSummary";
 import { db } from "@/lib/db";
 import { profiles } from "@/lib/db/schema";
@@ -104,7 +104,12 @@ export default async function ProfilePage({
         )}
         {albumRatings.length > 0 && (
           <div className="space-y-8">
-            <h2 className={sectionTitleClass}>Álbumes</h2>
+            <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
+              <h2 className={sectionTitleClass}>Álbumes</h2>
+              <p className="text-muted-foreground">
+                <span className="font-semibold text-primary">★ {getAverageStars(albumRatings)}</span> promedio
+              </p>
+            </div>
             <RatingsByStars ratings={albumRatings} shape="square" />
           </div>
         )}

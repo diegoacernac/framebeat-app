@@ -73,6 +73,22 @@ export const ratings = pgTable(
   })
 ).enableRLS();
 
+// La colección de música de cada persona. El álbum en sí vive en media_items,
+// igual que lo calificado y lo que está en listas.
+export const userAlbums = pgTable(
+  "user_albums",
+  {
+    userId: uuid("user_id").notNull(),
+    mediaItemId: uuid("media_item_id")
+      .notNull()
+      .references(() => mediaItems.id),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+  },
+  (table) => ({
+    pk: primaryKey({ columns: [table.userId, table.mediaItemId] }),
+  })
+).enableRLS();
+
 export const mediaItemsRelations = relations(mediaItems, ({ many }) => ({
   ratings: many(ratings),
 }));

@@ -11,6 +11,9 @@ const MIN_ROW = 6;
 
 export const getStarsAnchor = (stars: number) => `nota-${stars}`;
 
+export const getAverageStars = (ratings: ProfileRating[]) =>
+  (ratings.reduce((sum, { stars }) => sum + stars, 0) / ratings.length).toFixed(1);
+
 // De 5 a 1, sin las notas que no se usaron
 export function groupByStars(ratings: ProfileRating[]) {
   return [5, 4, 3, 2, 1]

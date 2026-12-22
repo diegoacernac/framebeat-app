@@ -10,8 +10,8 @@ export default async function NewListPage() {
   if (!user) redirect("/login");
 
   return (
-    // El título de la página es el propio campo de nombre (estilo documento)
-    <main className="mx-auto w-full max-w-4xl flex-1 p-4 pt-8 sm:p-8 sm:pt-12 lg:max-w-page animate-in fade-in duration-300">
+    // El título de la página es el propio campo de nombre
+    <main className="flex w-full flex-1 flex-col animate-in fade-in duration-300 min-[50rem]:min-h-[calc(100svh-var(--header-height))]">
       <h1 className="sr-only">Nueva lista</h1>
       <CreateListForm />
     </main>

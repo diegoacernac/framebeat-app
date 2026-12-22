@@ -78,6 +78,18 @@ function resizeCover(url: string | undefined, size: number) {
 
 const COVER_SIZE = 1200;
 
+// Las portadas ya guardadas pueden tener un tamaño menor
+export const toFullCover = (url: string | null) => resizeCover(url ?? undefined, COVER_SIZE);
+
+// "Interstellar (Original Motion Picture Soundtrack) [Expanded Edition]" →
+// el nombre en grande y la edición aparte, en letra normal
+export function splitAlbumName(name: string) {
+  const editionStart = name.search(/\s[([]/);
+  return editionStart > 0
+    ? { title: name.slice(0, editionStart), edition: name.slice(editionStart + 1) }
+    : { title: name, edition: null };
+}
+
 export function toAlbum(item: ItunesCollection): Album {
   return {
     id: String(item.collectionId),
@@ -182,6 +194,23 @@ function scoreSoundtrack(album: ItunesCollection, { title, year, composers }: So
   return score;
 }
 
+function pickSoundtrack(albums: ItunesCollection[], query: SoundtrackQuery) {
+  return albums
+    .map((album) => ({ album, score: scoreSoundtrack(album, query) }))
+    .filter(({ score }) => score >= MIN_SCORE)
+    .sort((a, b) => b.score - a.score)[0]?.album;
+}
+
+const SOUNDTRACK_SONGS = 50;
+
+// La búsqueda de álbumes de Apple omite algunos originales ("Pulp Fiction")
+// que la de canciones sí trae
+async function searchSongAlbums(term: string) {
+  const songs = await searchSongs(term, SOUNDTRACK_SONGS);
+  const albumIds = [...new Set(songs.flatMap((song) => song.collectionId ?? []))];
+  return albumIds.length > 0 ? lookupAlbums(albumIds) : [];
+}
+
 export async function findSoundtrack(query: SoundtrackQuery): Promise<AlbumDetail | null> {
   const terms = [
     `${query.title} soundtrack`,
@@ -189,13 +218,12 @@ export async function findSoundtrack(query: SoundtrackQuery): Promise<AlbumDetai
   ];
 
   for (const term of terms) {
-    const best = (await searchCollections(term, 25))
-      .map((album) => ({ album, score: scoreSoundtrack(album, query) }))
-      .filter(({ score }) => score >= MIN_SCORE)
-      .sort((a, b) => b.score - a.score)[0];
-    if (best) return getAlbum(String(best.album.collectionId));
+    const best = pickSoundtrack(await searchCollections(term, 25), query);
+    if (best) return getAlbum(String(best.collectionId));
   }
-  return null;
+
+  const fromSongs = pickSoundtrack(await searchSongAlbums(terms[0]), query);
+  return fromSongs ? getAlbum(String(fromSongs.collectionId)) : null;
 }
 
 export function getAppleMusicSearchUrl(title: string) {

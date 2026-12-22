@@ -1,24 +1,13 @@
 "use client";
 
 import React, { useRef, useState } from "react";
-import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { SparkleIcon } from "@phosphor-icons/react/dist/ssr";
 import { useDebouncedFetch } from "@/hooks/useDebouncedFetch";
-import { getPosterUrl } from "@/lib/tmdb";
 import { Button } from "../ui/button";
 import { Spinner } from "../ui/spinner";
-import { SectionLabel } from "../ui/section-label";
-import { Skeleton } from "../ui/skeleton";
 import { chipClass } from "../ui/chip";
-
-type PreviewGroup = {
-  key: string;
-  title: string;
-  total: number;
-  items: { id: number; title: string; posterPath: string | null }[];
-};
+import { SuggestionStrip, type PreviewGroup } from "./SuggestionStrip";
 
 // Plantillas: un toque y el título queda listo (o casi: "Maratón " espera el
 // nombre del director, con el cursor al final)
@@ -31,12 +20,11 @@ const TEMPLATES = [
   { label: "Pendientes en pareja", title: "Pendientes en pareja" },
 ];
 
-// Crear lista como un documento (estilo Notion): título grande sin bordes,
-// descripción que crece, plantillas para arrancar y, al lado, una vista
-// previa en vivo de lo que la app va a sugerir con ese título.
+// Crear lista: el nombre ocupa la pantalla como el título de una sala y, abajo,
+// la tira se llena en vivo con lo que la app va a sugerir con ese nombre.
 export function CreateListForm() {
   const router = useRouter();
-  const titleRef = useRef<HTMLInputElement>(null);
+  const titleRef = useRef<HTMLTextAreaElement>(null);
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
   const [loading, setLoading] = useState(false);
@@ -94,17 +82,16 @@ export function CreateListForm() {
       onKeyDown={(e) => {
         if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) handleSubmit(e);
       }}
-      className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_380px] lg:items-start lg:gap-14"
+      className="flex flex-1 flex-col"
     >
-      {/* Editor */}
-      <div className="space-y-6">
-        <div className="space-y-3">
-          <SectionLabel as="p">Nueva lista</SectionLabel>
-          <input
+      <div className="flex flex-1 flex-col justify-center gap-8 px-[var(--gutter)] py-10 min-[50rem]:gap-6 min-[50rem]:py-6">
+        <div className="space-y-5">
+          {/* textarea y no input: un nombre largo pasa a la línea siguiente */}
+          <textarea
             ref={titleRef}
             value={title}
             onChange={(e) => {
-              setTitle(e.target.value);
+              setTitle(e.target.value.replace(/\n/g, " "));
               setError(null);
             }}
             onKeyDown={(e) => {
@@ -117,8 +104,9 @@ export function CreateListForm() {
             placeholder="Nombre de la lista"
             aria-label="Nombre de la lista"
             maxLength={200}
+            rows={1}
             autoFocus
-            className="w-full bg-transparent font-display text-3xl font-semibold tracking-tight outline-none placeholder:text-foreground/20 sm:text-5xl"
+            className="field-sizing-content block w-full resize-none overflow-hidden bg-transparent text-[clamp(2.5rem,min(7vw,13svh),6.5rem)] font-extrabold leading-[1.1] outline-none placeholder:text-foreground/35"
           />
           <textarea
             name="description"
@@ -129,85 +117,45 @@ export function CreateListForm() {
             maxLength={1000}
             rows={2}
             // Crece con el texto (sin barra de scroll)
-            className="field-sizing-content min-h-14 w-full resize-none bg-transparent font-sans text-base text-muted-foreground outline-none placeholder:text-foreground/25"
+            className="field-sizing-content block min-h-14 w-full max-w-[68ch] resize-none bg-transparent font-sans text-lg text-foreground/75 outline-none placeholder:text-foreground/50"
           />
         </div>
 
-        <div className="space-y-3 border-t pt-6">
-          <SectionLabel as="p">Ideas para empezar</SectionLabel>
-          <div className="flex flex-wrap gap-2">
+        <div className="flex flex-wrap items-center gap-x-[3vw] gap-y-6">
+          <div className="flex items-center gap-2">
+            <Button type="submit" size="lg" className="h-11 px-5 text-base" disabled={loading}>
+              {loading ? (
+                <>
+                  <Spinner /> Creando...
+                </>
+              ) : (
+                "Crear lista"
+              )}
+            </Button>
+            <Button type="button" variant="ghost" size="lg" className="h-11" asChild>
+              <Link href="/lists">Cancelar</Link>
+            </Button>
+          </div>
+          <div role="group" aria-label="Ideas para empezar" className="flex flex-wrap gap-2">
             {TEMPLATES.map((t) => (
-              <button key={t.label} type="button" onClick={() => applyTemplate(t.title)} className={chipClass(false, "sm")}>
+              <button key={t.label} type="button" onClick={() => applyTemplate(t.title)} className={chipClass(false)}>
                 {t.label}
               </button>
             ))}
           </div>
         </div>
-
-        <div className="flex flex-wrap items-center gap-3 border-t pt-6">
-          <Button type="submit" size="lg" disabled={loading}>
-            {loading ? (
-              <>
-                <Spinner /> Creando...
-              </>
-            ) : (
-              "Crear lista"
-            )}
-          </Button>
-          <Button type="button" variant="ghost" size="lg" asChild>
-            <Link href="/lists">Cancelar</Link>
-          </Button>
-          <span className="hidden text-xs text-muted-foreground sm:inline">⌘ + Enter para crear</span>
-          {error && <p className="w-full text-sm text-destructive animate-in fade-in duration-200">{error}</p>}
-        </div>
+        {error && (
+          <p role="alert" className="text-sm text-destructive animate-in fade-in duration-200">
+            {error}
+          </p>
+        )}
       </div>
 
-      {/* Vista previa en vivo */}
-      <aside className="space-y-4 border bg-card p-5 lg:sticky lg:top-6" aria-live="polite">
-        <div className="flex items-center gap-2">
-          <SparkleIcon size={14} className="text-primary" />
-          <SectionLabel as="p">Te sugeriremos</SectionLabel>
-        </div>
-
-        {!title.trim() && !description.trim() ? (
-          <p className="font-sans text-sm text-muted-foreground">
-            Escribe un director, una saga, un género o una década, y aquí verás lo que la app te va a proponer para tu lista.
-          </p>
-        ) : previewLoading ? (
-          <div className="space-y-3">
-            <Skeleton className="h-4 w-2/3" />
-            <div className="flex gap-1.5">
-              {Array.from({ length: 6 }, (_, i) => (
-                <Skeleton key={i} className="aspect-[2/3] w-10" />
-              ))}
-            </div>
-          </div>
-        ) : groups.length === 0 ? (
-          <p className="font-sans text-sm text-muted-foreground">
-            Todavía no reconocemos nada en el nombre. Prueba con un director («Maratón Nolan»), una saga («Harry Potter») o un género («Noche de terror»). Igual puedes crearla y añadir títulos a mano.
-          </p>
-        ) : (
-          <ul className="space-y-5">
-            {groups.map((g) => (
-              <li key={g.key} className="space-y-2 animate-in fade-in duration-300">
-                <p className="text-sm font-medium">
-                  {g.title} <span className="font-normal text-muted-foreground">· {g.total}</span>
-                </p>
-                <div className="flex gap-1.5">
-                  {g.items.slice(0, 6).map((item) => {
-                    const poster = getPosterUrl(item.posterPath, "w92");
-                    return (
-                      <div key={item.id} title={item.title} className="relative aspect-[2/3] w-10 overflow-hidden bg-muted">
-                        {poster && <Image src={poster} alt={item.title} fill sizes="40px" className="object-cover" />}
-                      </div>
-                    );
-                  })}
-                </div>
-              </li>
-            ))}
-          </ul>
-        )}
-      </aside>
+      <SuggestionStrip
+        groups={groups}
+        isLoading={previewLoading}
+        hasText={title.trim() !== "" || description.trim() !== ""}
+      />
     </form>
   );
 }

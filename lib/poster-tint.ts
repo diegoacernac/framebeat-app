@@ -1,4 +1,5 @@
 import sharp from "sharp";
+import { isPosterUrl } from "@/lib/poster-hosts";
 
 // Color dominante de un póster en OKLCH: solo tono e intensidad. La
 // luminosidad la fija cada tema (globals.css), así el texto siempre contrasta.
@@ -9,17 +10,11 @@ const MIN_CHROMA = 0.04;
 const MAX_CHROMA = 0.15;
 const REVALIDATE_SECONDS = 86400;
 
-// Las URLs de pósters guardados en listas llegan del navegador: el servidor
-// solo descarga imágenes de los catálogos que usa la app
-const POSTER_HOSTS = /^(image\.tmdb\.org|[a-z0-9-]+\.mzstatic\.com)$/;
-
 // La imagen de una URL nunca cambia, así que el color se calcula una sola vez
 const tintsByUrl = new Map<string, PosterTint>();
 
 function getThumbnailUrl(posterUrl: string) {
-  if (!URL.canParse(posterUrl)) return null;
-  const url = new URL(posterUrl);
-  if (url.protocol !== "https:" || !POSTER_HOSTS.test(url.hostname)) return null;
+  if (!isPosterUrl(posterUrl)) return null;
   return posterUrl.replace(/\/t\/p\/\w+\//, "/t/p/w92/").replace(/\/\d+x\d+bb\./, "/100x100bb.");
 }
 

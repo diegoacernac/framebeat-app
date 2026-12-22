@@ -1,10 +1,10 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { findSoundtrack } from "@/lib/apple-music";
+import { findSoundtrack, getAlbum } from "@/lib/apple-music";
 import { getSoundtrackInfo } from "@/lib/tmdb";
 
 const paramsSchema = z.object({
-  kind: z.enum(["movie", "tv"]),
+  kind: z.enum(["movie", "tv", "album"]),
   id: z.coerce.number().int().positive(),
 });
 
@@ -16,7 +16,9 @@ export async function GET(
   if (!parsed.success) return NextResponse.json({ error: "Título inválido" }, { status: 400 });
 
   try {
-    const album = await findSoundtrack(await getSoundtrackInfo(parsed.data.kind, parsed.data.id));
+    const { kind, id } = parsed.data;
+    const album =
+      kind === "album" ? await getAlbum(String(id)) : await findSoundtrack(await getSoundtrackInfo(kind, id));
     return NextResponse.json({ album }, { headers: { "Cache-Control": "public, max-age=3600" } });
   } catch (error) {
     console.error("[soundtrack]", error);

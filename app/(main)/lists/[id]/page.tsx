@@ -27,6 +27,7 @@ import { FullSection, sectionTitleClass } from "@/components/layout/FullSection"
 import { getListScenes, type ListTitle } from "@/lib/list-scenes";
 import { resizeTmdbImage } from "@/lib/tmdb";
 import { cn } from "@/lib/utils";
+import { AnchorLink } from "@/components/ui/anchor-link";
 import { Button } from "@/components/ui/button";
 import { compareByYear, getMediaHref, getMediaYear } from "@/lib/media";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -222,14 +223,14 @@ export default async function ListDetailPage({
         </Button>
       )}
       <Button variant="outline" size="lg" asChild>
-        <Link href="#anadir">
+        <AnchorLink href="#anadir">
           <PlusIcon size={16} /> Añadir
-        </Link>
+        </AnchorLink>
       </Button>
       <Button variant="ghost" size="lg" asChild>
-        <Link href="#miembros">
+        <AnchorLink href="#miembros">
           <UserPlusIcon size={16} /> Invitar
-        </Link>
+        </AnchorLink>
       </Button>
     </>
   );

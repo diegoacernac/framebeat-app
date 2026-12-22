@@ -1,6 +1,6 @@
-import Link from "next/link";
+import { AnchorLink } from "@/components/ui/anchor-link";
 import type { ProfileRating } from "@/lib/profile-ratings";
-import { getStarsAnchor, groupByStars } from "./RatingsByStars";
+import { getAverageStars, getStarsAnchor, groupByStars } from "./RatingsByStars";
 
 function countLabel(count: number, singular: string, plural: string) {
   return count > 0 ? { value: String(count), label: count === 1 ? singular : plural } : null;
@@ -15,9 +15,8 @@ export function RatingSummary({
   albumCount: number;
 }) {
   const movieCount = screenRatings.filter((rating) => rating.type === "movie").length;
-  const average = screenRatings.reduce((sum, { stars }) => sum + stars, 0) / screenRatings.length;
   const figures = [
-    { value: `★ ${average.toFixed(1)}`, label: "promedio" },
+    { value: `★ ${getAverageStars(screenRatings)}`, label: "promedio" },
     countLabel(movieCount, "película", "películas"),
     countLabel(screenRatings.length - movieCount, "temporada", "temporadas"),
     countLabel(albumCount, "álbum", "álbumes"),
@@ -42,7 +41,7 @@ export function RatingSummary({
       <ul aria-label="Cómo se reparten las notas">
         {groups.map(({ stars, items }) => (
           <li key={stars}>
-            <Link
+            <AnchorLink
               href={`#${getStarsAnchor(stars)}`}
               aria-label={`${stars} estrellas: ${items.length}`}
               className="group grid grid-cols-[5rem_minmax(0,1fr)_1.5rem] items-center gap-3 py-1.5 text-sm focus-visible:outline-2 focus-visible:outline-ring"
@@ -55,7 +54,7 @@ export function RatingSummary({
                 />
               </span>
               <span className="text-right font-medium tabular-nums">{items.length}</span>
-            </Link>
+            </AnchorLink>
           </li>
         ))}
       </ul>
