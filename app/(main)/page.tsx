@@ -1,23 +1,29 @@
 import Link from "next/link";
 import Image from "next/image";
-import { eq, desc } from "drizzle-orm";
+import { eq } from "drizzle-orm";
 import { redirect } from "next/navigation";
 import { db } from "@/lib/db";
-import { ratings, mediaItems, profiles } from "@/lib/db/schema";
+import { profiles } from "@/lib/db/schema";
 import { createClient } from "@/lib/supabase/server";
-import { FeedReviewCard } from "@/components/feed/FeedReviewCard";
-import { Button } from "@/components/ui/button";
-import { TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { RestorableTabs } from "@/components/ui/restorable-tabs";
-import { MediaSearch } from "@/components/media/MediaSearch";
-import { PersonMovieSearch } from "@/components/media/PersonMovieSearch";
-import { getPopularMovies, getPopularTv, getPosterUrl } from "@/lib/tmdb";
+import { ExploreSection, type ExploreSearchParams } from "@/components/discover/ExploreSection";
 import { PosterWall } from "@/components/marketing/PosterWall";
-import { FilmSlateIcon, TelevisionSimpleIcon, UserCircleIcon } from "@phosphor-icons/react/dist/ssr";
-import { getMediaHref } from "@/lib/media";
-import { ratingVisibleTo } from "@/lib/visibility";
+import { HomeStage } from "@/components/media/HomeStage";
+import { Button } from "@/components/ui/button";
+import { getFeaturedTitles } from "@/lib/featured";
+import { getPopularMovies, getPosterUrl } from "@/lib/tmdb";
 
-export default async function HomePage() {
+// Componente aparte para que la portada y "¿Qué vemos?" carguen en paralelo
+async function FeaturedStage({ userId }: { userId: string }) {
+  const titles = await getFeaturedTitles(userId);
+  return titles.length > 0 ? <HomeStage titles={titles} /> : null;
+}
+
+export default async function HomePage({
+  searchParams,
+}: {
+  searchParams: Promise<ExploreSearchParams>;
+}) {
+  const params = await searchParams;
   const supabase = await createClient();
   const {
     data: { user },
@@ -29,94 +35,15 @@ export default async function HomePage() {
     });
     if (!profile) redirect("/onboarding/username");
 
-    const [popular, popularTv, recentReviews] = await Promise.all([
-      getPopularMovies().catch(() => []),
-      getPopularTv().catch(() => []),
-      db
-        .select({
-          stars: ratings.stars,
-          review: ratings.review,
-          createdAt: ratings.createdAt,
-          username: profiles.username,
-          title: mediaItems.title,
-          externalId: mediaItems.externalId,
-          mediaType: mediaItems.type,
-          posterUrl: mediaItems.posterUrl,
-        })
-        .from(ratings)
-        .innerJoin(mediaItems, eq(ratings.mediaItemId, mediaItems.id))
-        .innerJoin(profiles, eq(ratings.userId, profiles.userId))
-        // Privacidad: las tuyas y las de títulos en listas que compartes
-        // con su autor (ver lib/visibility.ts). Antes era de toda la app.
-        .where(ratingVisibleTo(user.id))
-        .orderBy(desc(ratings.createdAt))
-        .limit(10),
-    ]);
-
-    const popularTvNormalized = popularTv.map((tv) => ({
-      id: tv.id,
-      title: tv.name,
-      release_date: tv.first_air_date,
-      poster_path: tv.poster_path,
-      vote_average: tv.vote_average,
-      overview: tv.overview,
-    }));
-
     return (
-      <main className="mx-auto w-full max-w-4xl lg:max-w-6xl flex-1 space-y-10 p-4 sm:p-8">
-        <RestorableTabs defaultValue="title">
-          <TabsList>
-            <TabsTrigger value="title">
-              <FilmSlateIcon /> Películas
-            </TabsTrigger>
-            <TabsTrigger value="series">
-              <TelevisionSimpleIcon /> Series
-            </TabsTrigger>
-            <TabsTrigger value="person">
-              <UserCircleIcon /> <span className="sm:hidden">Personas</span>
-              <span className="hidden sm:inline">Actor o director</span>
-            </TabsTrigger>
-          </TabsList>
-          <TabsContent value="title" className="mt-6">
-            <MediaSearch initialResults={popular} />
-          </TabsContent>
-          <TabsContent value="series" className="mt-6">
-            <MediaSearch kind="tv" initialResults={popularTvNormalized} />
-          </TabsContent>
-          <TabsContent value="person" className="mt-6">
-            <PersonMovieSearch />
-          </TabsContent>
-        </RestorableTabs>
-
-        {recentReviews.length > 0 && (
-          <section className="space-y-4 border-t pt-8">
-            <div className="space-y-1">
-              <h2 className="text-lg font-semibold">Actividad reciente</h2>
-              <p className="text-xs text-muted-foreground">Tuya y de quienes comparten listas contigo.</p>
-            </div>
-            {/* En web, dos columnas: filas de ancho completo quedarían muy estiradas */}
-            <div className="space-y-4 lg:grid lg:grid-cols-2 lg:gap-x-10 lg:gap-y-4 lg:space-y-0">
-              {recentReviews.map((r, i) => {
-                const href = getMediaHref(r.mediaType, r.externalId);
-
-                return (
-                  <FeedReviewCard
-                    key={`${r.username}-${r.externalId}-${r.createdAt.toISOString()}`}
-                    index={i}
-                    username={r.username}
-                    title={r.title}
-                    href={href}
-                    mediaType={r.mediaType}
-                    stars={r.stars}
-                    review={r.review}
-                    posterUrl={r.posterUrl}
-                  />
-                );
-              })}
-            </div>
-          </section>
-        )}
-      </main>
+      // overflow-x-clip: los pósters van de borde a borde (ver PosterSheet)
+      <div className="flex flex-1 flex-col overflow-x-clip">
+        <FeaturedStage userId={user.id} />
+        <main className="mx-auto w-full max-w-4xl flex-1 space-y-6 p-4 sm:p-8 lg:max-w-6xl">
+          <h2 className="text-2xl font-semibold">¿Qué vemos?</h2>
+          <ExploreSection params={params} userId={user.id} />
+        </main>
+      </div>
     );
   }
 

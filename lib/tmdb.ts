@@ -6,6 +6,7 @@ export type TmdbMovieSearchResult = {
   title: string;
   release_date: string;
   poster_path: string | null;
+  backdrop_path?: string | null;
   overview: string;
   vote_average: number;
 };
@@ -99,6 +100,26 @@ export async function getMovieCredits(tmdbId: number) {
   return {
     cast: data.cast,
     directors: data.crew.filter((c) => c.job === "Director"),
+  };
+}
+
+const COMPOSER_JOBS = ["Original Music Composer", "Music"];
+
+// Datos para buscar la banda sonora: el título va en inglés porque así la
+// publican casi siempre, y el compositor distingue la original de las versiones
+export async function getSoundtrackInfo(kind: "movie" | "tv", id: number) {
+  const data = await tmdbFetch<{
+    title?: string;
+    name?: string;
+    release_date?: string;
+    first_air_date?: string;
+    credits: { crew: CrewMember[] };
+  }>(`/${kind}/${id}`, { language: "en-US", append_to_response: "credits" });
+
+  return {
+    title: data.title ?? data.name ?? "",
+    year: Number((data.release_date ?? data.first_air_date ?? "").slice(0, 4)),
+    composers: data.credits.crew.filter((c) => COMPOSER_JOBS.includes(c.job)).map((c) => c.name),
   };
 }
 

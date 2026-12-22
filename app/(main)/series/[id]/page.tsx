@@ -26,6 +26,9 @@ import { SeasonPicker } from "@/components/series/SeasonPicker";
 import { AddToListButton } from "@/components/lists/AddToListButton";
 import { getUserListsWithMedia } from "@/lib/lists";
 import { SectionLabel } from "@/components/ui/section-label";
+import { StageTitle } from "@/components/ui/stage-title";
+import { PageTint } from "@/components/layout/PageTint";
+import { getPosterTint } from "@/lib/poster-tint";
 
 export default async function SeriesPage({
   params,
@@ -100,20 +103,21 @@ export default async function SeriesPage({
     : [];
 
   const posterUrl = getPosterUrl(tv.poster_path);
+  const tint = await getPosterTint(posterUrl);
   const backdropUrl = getBackdropUrl(tv.backdrop_path);
   const year = tv.first_air_date?.slice(0, 4);
 
   return (
     <>
+      <PageTint tint={tint} />
       <DetailHero
         title={tv.name}
+        soundtrackSource={{ kind: "tv", id: tvId }}
         backdropUrl={backdropUrl}
         posterUrl={posterUrl}
         head={
           <>
-            <h1 className="text-2xl font-semibold leading-tight text-balance sm:text-3xl md:text-4xl">
-              {tv.name}
-            </h1>
+            <StageTitle title={tv.name} />
             <div className="flex flex-wrap items-center gap-x-3 gap-y-1 pt-1 text-sm text-muted-foreground">
               {year && <span>{year}</span>}
               <span>
@@ -131,7 +135,7 @@ export default async function SeriesPage({
       >
         <div className="flex flex-wrap gap-2">
           {tv.genres.map((g) => (
-            <span key={g.id} className="border border-foreground/15 bg-background/40 px-2 py-0.5 text-xs backdrop-blur">
+            <span key={g.id} className="bg-popover px-2 py-0.5 text-xs">
               {g.name}
             </span>
           ))}

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, useTransition } from "react";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { CaretDownIcon, FilmSlateIcon, FunnelSimpleIcon, TelevisionSimpleIcon } from "@phosphor-icons/react/dist/ssr";
 import { cn } from "../../lib/utils";
 import { Spinner } from "../ui/spinner";
@@ -39,7 +39,7 @@ const KINDS: { id: DiscoverKind; label: string; icon: typeof FilmSlateIcon }[] =
   { id: "tv",    label: "Series",    icon: TelevisionSimpleIcon },
 ];
 
-type Props = {
+type FilterPanelProps = {
   initialKind: DiscoverKind;
   initialAvailable: boolean;
   initialProviders: string[];
@@ -51,13 +51,38 @@ type Props = {
   // Si la página ya llega con resultados, los filtros arrancan plegados
   // para que lo primero que se vea sean las películas
   initialCollapsed: boolean;
+  // Avisa qué filtros se mandaron a la URL
+  onApply: (query: string) => void;
+};
+
+type Props = Omit<FilterPanelProps, "onApply"> & {
+  // Filtros de la URL actual, como query string
+  urlQuery: string;
 };
 
 // Cuánto esperar tras el último clic antes de buscar: permite marcar
 // varios filtros seguidos sin disparar una búsqueda por cada uno
 const APPLY_DELAY_MS = 350;
 
-export function DiscoverFilters({
+// Si la URL cambia por fuera (clic en "Inicio", atrás), el panel arranca de
+// nuevo con los filtros de la URL; si no, seguiría mostrando los anteriores.
+export function DiscoverFilters({ urlQuery, ...initialFilters }: Props) {
+  const [appliedQuery, setAppliedQuery] = useState(urlQuery);
+  const [knownUrlQuery, setKnownUrlQuery] = useState(urlQuery);
+  const [resetCount, setResetCount] = useState(0);
+
+  if (urlQuery !== knownUrlQuery) {
+    setKnownUrlQuery(urlQuery);
+    if (urlQuery !== appliedQuery) {
+      setAppliedQuery(urlQuery);
+      setResetCount((count) => count + 1);
+    }
+  }
+
+  return <FilterPanel key={resetCount} {...initialFilters} onApply={setAppliedQuery} />;
+}
+
+function FilterPanel({
   initialKind,
   initialAvailable,
   initialProviders,
@@ -67,8 +92,10 @@ export function DiscoverFilters({
   initialRuntime,
   initialPeople,
   initialCollapsed,
-}: Props) {
+  onApply,
+}: FilterPanelProps) {
   const router = useRouter();
+  const pathname = usePathname();
   const [kind, setKind] = useState<DiscoverKind>(initialKind);
   const [available, setAvailable] = useState(initialAvailable);
   const [providers, setProviders] = useState<Set<string>>(new Set(initialProviders));
@@ -127,12 +154,13 @@ export function DiscoverFilters({
     if (query === appliedQuery.current) return;
     const timer = setTimeout(() => {
       appliedQuery.current = query;
+      onApply(query);
       startTransition(() => {
-        router.replace(`/discover?${query}`, { scroll: false });
+        router.replace(`${pathname}?${query}`, { scroll: false });
       });
     }, APPLY_DELAY_MS);
     return () => clearTimeout(timer);
-  }, [query, router]);
+  }, [query, router, pathname, onApply]);
 
   // Resumen para la barra plegada: "Christopher Nolan · Netflix · 2010s"
   const summary = [

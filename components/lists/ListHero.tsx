@@ -8,9 +8,8 @@ import { cn } from "@/lib/utils";
 type Member = { userId: string; username: string; avatarUrl: string | null };
 
 // Cabecera de una lista, estilo playlist de Spotify: portada (mosaico con los
-// primeros pósters), título grande, descripción y una línea de datos. De fondo,
-// el primer póster muy desenfocado tiñe la cabecera con los colores de la
-// lista (lo que Spotify hace con el color de la portada).
+// primeros pósters), título grande, descripción y una línea de datos. El color
+// de la portada lo pone la página con <PageTint>.
 export function ListHero({
   title,
   description,
@@ -22,7 +21,7 @@ export function ListHero({
   backHref,
   children,
 }: {
-  // "← Mis listas", dentro de la cabecera (sobre el fondo)
+  // "← Mis listas", dentro de la cabecera
   backHref?: string;
   title: string;
   description: string | null;
@@ -38,22 +37,7 @@ export function ListHero({
   const progressPct = totalCount > 0 ? (completedCount / totalCount) * 100 : 0;
 
   return (
-    <section className="relative isolate -mx-4 -mt-4 overflow-hidden px-4 pb-6 pt-6 sm:-mx-8 sm:-mt-8 sm:px-8 sm:pt-8">
-      {/* Fondo: primer póster desenfocado + degradado hacia el fondo de la página */}
-      {cover[0] && (
-        // La máscara funde los bordes laterales con la página: sin ella el
-        // fondo se ve como una caja
-        <div
-          aria-hidden
-          // Elipse centrada en la portada: se desvanece hacia todos los bordes
-          // (antes el borde de arriba se veía como un corte duro)
-          className="absolute inset-0 -z-10 [mask-image:radial-gradient(ellipse_75%_85%_at_25%_35%,black_30%,transparent_100%)]"
-        >
-          <Image src={cover[0]} alt="" fill sizes="50vw" className="scale-125 object-cover opacity-35 blur-3xl saturate-150" />
-          <div className="absolute inset-0 bg-gradient-to-b from-background/20 via-background/70 to-background" />
-        </div>
-      )}
-
+    <section className="pb-6">
       {backHref && (
         <Link href={backHref} className="mb-6 inline-block text-xs text-muted-foreground transition-colors hover:text-foreground">
           ← Mis listas

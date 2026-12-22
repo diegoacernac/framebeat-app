@@ -3,7 +3,7 @@ import { discoverMedia } from "@/lib/tmdb";
 import { parseDiscoverParams } from "@/lib/discover";
 import { markRentOrBuyOnly } from "@/lib/rental";
 
-// Devuelve una página de /discover con los mismos filtros de la URL.
+// Devuelve una página de "¿Qué vemos?" con los mismos filtros de la URL.
 // La usa el scroll infinito de DiscoverResults.
 export async function GET(request: NextRequest) {
   const sp = request.nextUrl.searchParams;

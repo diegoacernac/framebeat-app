@@ -2,8 +2,7 @@
 
 import { useRef, useState } from "react";
 import { PeopleSearch, type Person } from "@/components/discover/PeopleSearch";
-import { MediaCard } from "./MediaCard";
-import { MediaCardSkeleton } from "./MediaCardSkeleton";
+import { PosterSheet, PosterSheetSkeleton, PosterTile } from "./PosterSheet";
 import { getPosterUrl } from "@/lib/tmdb";
 import { useRestorableState } from "@/hooks/useRestorableState";
 
@@ -98,26 +97,24 @@ export function PersonMovieSearch() {
         </p>
       )}
 
-      {(loading || movies.length > 0) && (
-        <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 lg:gap-5">
-          {loading ? (
-            <MediaCardSkeleton count={10} />
-          ) : (
-            movies.map((movie, i) => (
-              <MediaCard
-                key={movie.id}
-                index={i}
-                animated={!isRestored}
-                href={`/movies/${movie.id}`}
-                title={movie.title}
-                subtitle={movie.release_date?.slice(0, 4)}
-                posterUrl={getPosterUrl(movie.poster_path, "w342")}
-                rating={movie.vote_average}
-                overview={movie.overview ?? ""}
-              />
-            ))
-          )}
-        </div>
+      {loading && <PosterSheetSkeleton />}
+
+      {!loading && movies.length > 0 && (
+        <PosterSheet>
+          {movies.map((movie, i) => (
+            <PosterTile
+              key={movie.id}
+              index={i}
+              animated={!isRestored}
+              href={`/movies/${movie.id}`}
+              title={movie.title}
+              subtitle={movie.release_date?.slice(0, 4)}
+              imageUrl={getPosterUrl(movie.poster_path, "w342")}
+              rating={movie.vote_average}
+              overview={movie.overview}
+            />
+          ))}
+        </PosterSheet>
       )}
     </div>
   );

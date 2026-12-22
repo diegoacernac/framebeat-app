@@ -7,9 +7,11 @@ import { cn } from "@/lib/utils";
 // de que se vean: una animación al montar terminaría fuera de la vista.
 export function RevealOnScroll({
   delayMs = 0,
+  className,
   children,
 }: {
   delayMs?: number;
+  className?: string;
   children: React.ReactNode;
 }) {
   const ref = useRef<HTMLDivElement>(null);
@@ -32,7 +34,8 @@ export function RevealOnScroll({
       className={cn(
         visible
           ? "animate-in fade-in slide-in-from-bottom-6 fill-mode-both duration-500 motion-reduce:animate-none"
-          : "opacity-0"
+          : "opacity-0",
+        className
       )}
       style={{ animationDelay: `${delayMs}ms` }}
     >

@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { getAlbum } from "@/lib/spotify";
+import { getAlbum } from "@/lib/apple-music";
 
 export async function GET(
   _request: Request,

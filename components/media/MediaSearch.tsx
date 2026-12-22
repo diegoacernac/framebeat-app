@@ -1,13 +1,14 @@
 "use client";
 
+import type { ReactNode } from "react";
+import { BuildingsIcon } from "@phosphor-icons/react/dist/ssr";
 import { Input } from "@/components/ui/input";
+import { SectionLabel } from "@/components/ui/section-label";
 import { useDebouncedFetch } from "@/hooks/useDebouncedFetch";
 import { useRestorableState } from "@/hooks/useRestorableState";
-import { MediaCard } from "./MediaCard";
-import { MediaCardSkeleton } from "./MediaCardSkeleton";
+import type { DiscoverKind } from "@/lib/discover";
 import { getPosterUrl } from "@/lib/tmdb";
-import { SectionLabel } from "@/components/ui/section-label";
-import { BuildingsIcon } from "@phosphor-icons/react/dist/ssr";
+import { PosterSheet, PosterSheetSkeleton, PosterTile } from "./PosterSheet";
 
 type MovieResult = {
   id: number;
@@ -19,14 +20,23 @@ type MovieResult = {
 };
 
 type Props = {
-  initialResults?: MovieResult[];
-  kind?: "movie" | "tv";
+  kind: DiscoverKind;
+  // IDs TMDB que ya viste
+  seenIds: string[];
+  // Hay filtros aplicados: TMDB no los combina con la búsqueda por título
+  hasFilters: boolean;
+  filters: ReactNode;
+  // Lo que se explora mientras no se busca nada
+  children: ReactNode;
 };
 
-export function MediaSearch({ initialResults = [], kind = "movie" }: Props) {
+// Dos filas en web, cuatro en móvil
+const STUDIO_SIZE = 12;
+
+export function MediaSearch({ kind, seenIds, hasFilters, filters, children }: Props) {
   const searchUrl = kind === "tv" ? "/api/series/search" : "/api/movies/search";
   const hrefBase = kind === "tv" ? "/series" : "/movies";
-  const { value: query, setValue: setQuery, isRestored } = useRestorableState(`${kind}-query`, "");
+  const { value: query, setValue: setQuery, isRestored } = useRestorableState("title-query", "");
   const trimmed = query.trim();
   const { data, loading, error } = useDebouncedFetch<{
     results?: MovieResult[];
@@ -34,71 +44,79 @@ export function MediaSearch({ initialResults = [], kind = "movie" }: Props) {
   }>(trimmed ? `${searchUrl}?q=${encodeURIComponent(trimmed)}` : null);
   // Si lo buscado es un estudio ("marvel"), sus películas van primero y los
   // resultados por título debajo, sin repetir las que ya salieron arriba
-  const studio = trimmed ? data?.studio ?? null : null;
+  const studio = data?.studio ?? null;
   const studioIds = new Set(studio?.results.map((m) => m.id));
-  const results = (trimmed ? data?.results ?? [] : initialResults).filter((m) => !studioIds.has(m.id));
+  const results = (data?.results ?? []).filter((m) => !studioIds.has(m.id));
+  const seenSet = new Set(seenIds);
 
-  const renderCard = (movie: MovieResult, i: number) => (
-    <MediaCard
+  const renderTile = (movie: MovieResult, i: number) => (
+    <PosterTile
       key={movie.id}
       index={i}
-      eager={i < 4}
       animated={!isRestored}
       href={`${hrefBase}/${movie.id}`}
       title={movie.title}
       subtitle={movie.release_date?.slice(0, 4)}
-      posterUrl={getPosterUrl(movie.poster_path, "w342")}
+      imageUrl={getPosterUrl(movie.poster_path, "w342")}
       rating={movie.vote_average}
-      overview={movie.overview ?? ""}
+      overview={movie.overview}
+      seen={seenSet.has(String(movie.id))}
     />
   );
-  const gridClass = "grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 lg:gap-5";
-
-  const showingInitial = !trimmed && initialResults.length > 0;
 
   return (
     <div className="space-y-6">
       <Input
+        type="search"
+        aria-label="Buscar por título"
         placeholder={kind === "tv" ? "Buscar series..." : "Buscar películas..."}
         value={query}
         onChange={(e) => setQuery(e.target.value)}
       />
 
-      {showingInitial && (
-        <SectionLabel as="p">
-          Populares ahora
-        </SectionLabel>
-      )}
+      {filters}
 
-      {!loading && studio && (
-        <section className="space-y-4 animate-in fade-in duration-300">
-          <div className="flex items-baseline gap-2">
-            <BuildingsIcon size={16} className="self-center text-primary" />
-            <h2 className="font-medium">{studio.name}</h2>
-            <span className="text-sm text-muted-foreground">
-              · {studio.total} películas · las más populares
-            </span>
-          </div>
-          <div className={gridClass}>{studio.results.slice(0, 10).map(renderCard)}</div>
-        </section>
-      )}
+      {!trimmed && children}
 
-      {!loading && studio && results.length > 0 && <SectionLabel as="p">Por título</SectionLabel>}
-
-      <div className={gridClass}>
-        {loading ? <MediaCardSkeleton count={10} /> : results.map(renderCard)}
-      </div>
-
-      {!loading && error && (
-        <p className="text-sm text-destructive">
-          No se pudo buscar. Intenta de nuevo.
-        </p>
-      )}
-
-      {!loading && !error && trimmed && results.length === 0 && !studio && (
+      {trimmed && hasFilters && (
         <p className="text-sm text-muted-foreground">
-          {kind === "tv" ? "No se encontraron series." : "No se encontraron películas."}
+          Buscando por título en todo el catálogo: los filtros vuelven al borrar la búsqueda.
         </p>
+      )}
+
+      {trimmed && loading && <PosterSheetSkeleton />}
+
+      {trimmed && !loading && (
+        <>
+          {studio && (
+            <section className="space-y-4 animate-in fade-in duration-300">
+              <div className="flex items-baseline gap-2">
+                <BuildingsIcon size={16} className="self-center text-primary" />
+                <h2 className="font-medium">{studio.name}</h2>
+                <span className="text-sm text-muted-foreground">
+                  · {studio.total} películas · las más populares
+                </span>
+              </div>
+              <PosterSheet>{studio.results.slice(0, STUDIO_SIZE).map(renderTile)}</PosterSheet>
+            </section>
+          )}
+
+          {studio && results.length > 0 && <SectionLabel as="p">Por título</SectionLabel>}
+
+          {results.length > 0 && <PosterSheet>{results.map(renderTile)}</PosterSheet>}
+
+          {error && (
+            <p className="text-sm text-destructive">
+              No se pudo buscar. Intenta de nuevo.
+            </p>
+          )}
+
+          {!error && results.length === 0 && !studio && (
+            <p className="text-sm text-muted-foreground">
+              {kind === "tv" ? "No se encontraron series." : "No se encontraron películas."}
+            </p>
+          )}
+        </>
       )}
     </div>
   );

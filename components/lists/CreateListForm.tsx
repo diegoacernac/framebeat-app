@@ -118,7 +118,7 @@ export function CreateListForm() {
             aria-label="Nombre de la lista"
             maxLength={200}
             autoFocus
-            className="w-full bg-transparent font-mono text-3xl font-semibold tracking-tight outline-none placeholder:text-foreground/20 sm:text-5xl"
+            className="w-full bg-transparent font-display text-3xl font-semibold tracking-tight outline-none placeholder:text-foreground/20 sm:text-5xl"
           />
           <textarea
             name="description"

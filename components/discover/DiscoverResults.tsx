@@ -1,13 +1,12 @@
 "use client";
 
 import { Fragment, useState, useTransition } from "react";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { ShuffleIcon } from "@phosphor-icons/react/dist/ssr";
-import { MediaCard } from "@/components/media/MediaCard";
+import { PosterSheet, PosterTile, PosterTileSkeletons, SHEET_COLUMNS } from "@/components/media/PosterSheet";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
 import { RevealOnScroll } from "@/components/ui/reveal-on-scroll";
-import { MediaCardSkeleton } from "@/components/media/MediaCardSkeleton";
 import { getPosterUrl } from "@/lib/tmdb";
 import type { DiscoverTitle } from "@/lib/rental";
 import { useInfiniteScroll } from "@/hooks/useInfiniteScroll";
@@ -33,13 +32,12 @@ type Props = {
 };
 
 // Mientras DiscoverFilters está navegando (marca data-pending), los resultados
-// viejos se atenúan. Funciona con CSS puro: el <main> de la página es
+// viejos se atenúan. Funciona con CSS puro: ExploreSection es
 // group/discover y aquí preguntamos si "tiene" algo con data-pending.
 const PENDING_DIM =
   "transition-opacity duration-200 group-has-[[data-pending]]/discover:pointer-events-none group-has-[[data-pending]]/discover:opacity-40";
 
-// Escalona la aparición de una fila (5 columnas como máximo)
-const MAX_COLUMNS = 5;
+// Escalona la aparición de una fila
 const REVEAL_STAGGER_MS = 60;
 
 export function DiscoverResults({
@@ -66,6 +64,7 @@ export function DiscoverResults({
   const [error, setError] = useState(false);
   const { value: hideSeen, setValue: setHideSeen } = useRestorableState("hide-seen", false);
   const router = useRouter();
+  const pathname = usePathname();
   const [isShuffling, startShuffle] = useTransition();
 
   // "Mezclar": misma búsqueda, página al azar (la elige el server según
@@ -73,7 +72,7 @@ export function DiscoverResults({
   function shuffle() {
     const r = Math.random().toString(36).slice(2, 8);
     startShuffle(() => {
-      router.push(`/discover?${filterQuery}&shuffle=1&r=${r}`, { scroll: false });
+      router.push(`${pathname}?${filterQuery}&shuffle=1&r=${r}`, { scroll: false });
     });
   }
 
@@ -83,6 +82,9 @@ export function DiscoverResults({
   const visible = movies
     .map((movie, position) => ({ movie, position }))
     .filter(({ movie }) => !hideSeen || !seenSet.has(String(movie.id)));
+
+  // Completa la última fila y suma una más
+  const loadingTiles = SHEET_COLUMNS * 2 - (visible.length % SHEET_COLUMNS);
 
   async function loadMore() {
     setLoading(true);
@@ -163,18 +165,17 @@ export function DiscoverResults({
           Ya viste todas las de esta búsqueda.
         </p>
       ) : (
-        <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 lg:gap-5">
+        <PosterSheet>
           {visible.map(({ movie, position }, i) => {
             const isFirstBatch = position < initialMovies.length;
-            const card = (
-              <MediaCard
+            const tile = (
+              <PosterTile
                 index={isFirstBatch ? i : 0}
-                eager={i < 4}
                 animated={isFirstBatch && position >= restoredCount}
                 href={`${kind === "tv" ? "/series" : "/movies"}/${movie.id}`}
                 title={movie.title}
                 subtitle={movie.release_date?.slice(0, 4)}
-                posterUrl={getPosterUrl(movie.poster_path, "w342")}
+                imageUrl={getPosterUrl(movie.poster_path, "w342")}
                 seen={seenSet.has(String(movie.id))}
                 rating={movie.vote_average}
                 overview={movie.overview}
@@ -182,15 +183,20 @@ export function DiscoverResults({
               />
             );
             return isFirstBatch || position < restoredCount ? (
-              <Fragment key={movie.id}>{card}</Fragment>
+              <Fragment key={movie.id}>{tile}</Fragment>
             ) : (
-              <RevealOnScroll key={movie.id} delayMs={(i % MAX_COLUMNS) * REVEAL_STAGGER_MS}>
-                {card}
+              <RevealOnScroll
+                key={movie.id}
+                delayMs={(i % SHEET_COLUMNS) * REVEAL_STAGGER_MS}
+                // El póster crece al pasar el mouse: sin esto lo tapa el vecino
+                className="hover:z-10 focus-within:z-10"
+              >
+                {tile}
               </RevealOnScroll>
             );
           })}
-          {loading && <MediaCardSkeleton count={MAX_COLUMNS} />}
-        </div>
+          {loading && <PosterTileSkeletons count={loadingTiles} />}
+        </PosterSheet>
       )}
 
       {error && (

@@ -1,53 +1,50 @@
 "use client";
 
-import { useState } from "react";
 import { Input } from "@/components/ui/input";
+import { SectionLabel } from "@/components/ui/section-label";
 import { useDebouncedFetch } from "@/hooks/useDebouncedFetch";
-import { MediaCard } from "./MediaCard";
-import { MediaCardSkeleton } from "./MediaCardSkeleton";
-import { getAlbumCoverUrl } from "@/lib/spotify";
+import { useRestorableState } from "@/hooks/useRestorableState";
+import type { Album } from "@/lib/apple-music";
+import { PosterSheet, PosterSheetSkeleton, PosterTile, SHEET_SIZE } from "./PosterSheet";
 
-type AlbumResult = {
-  id: string;
-  name: string;
-  release_date: string;
-  images: { url: string; width: number; height: number }[];
-  artists: { name: string }[];
-};
-
-export function AlbumSearch() {
-  const [query, setQuery] = useState("");
+export function AlbumSearch({ topAlbums }: { topAlbums: Album[] }) {
+  const { value: query, setValue: setQuery, isRestored } = useRestorableState("album-query", "");
   const trimmed = query.trim();
-  const { data, loading, error } = useDebouncedFetch<{ results?: AlbumResult[] }>(
+  const { data, loading, error } = useDebouncedFetch<{ results?: Album[] }>(
     trimmed ? `/api/albums/search?q=${encodeURIComponent(trimmed)}` : null
   );
-  const results = data?.results ?? [];
+  const albums = trimmed ? data?.results ?? [] : topAlbums.slice(0, SHEET_SIZE);
 
   return (
     <div className="space-y-6">
       <Input
-        placeholder="Buscar álbumes..."
+        placeholder="Buscar álbumes o artistas..."
         value={query}
         onChange={(e) => setQuery(e.target.value)}
       />
 
-      <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4">
-        {loading ? (
-          <MediaCardSkeleton aspectRatio="square" />
-        ) : (
-          results.map((album, i) => (
-            <MediaCard
+      {!trimmed && topAlbums.length > 0 && (
+        <SectionLabel as="p">Lo más escuchado en Perú</SectionLabel>
+      )}
+
+      {loading ? (
+        <PosterSheetSkeleton shape="square" />
+      ) : (
+        <PosterSheet>
+          {albums.map((album, i) => (
+            <PosterTile
               key={album.id}
               index={i}
-              aspectRatio="square"
+              shape="square"
+              animated={!isRestored}
               href={`/albums/${album.id}`}
               title={album.name}
-              subtitle={album.artists.map((a) => a.name).join(", ")} 
-              posterUrl={getAlbumCoverUrl(album.images, "large")}
+              subtitle={album.artist}
+              imageUrl={album.coverUrl}
             />
-          ))
-        )}
-      </div>
+          ))}
+        </PosterSheet>
+      )}
 
       {!loading && error && (
         <p className="text-sm text-destructive">
@@ -55,7 +52,7 @@ export function AlbumSearch() {
         </p>
       )}
 
-      {!loading && !error && trimmed && results.length === 0 && (
+      {!loading && !error && trimmed && albums.length === 0 && (
         <p className="text-sm text-muted-foreground">
           No se encontraron álbumes.
         </p>

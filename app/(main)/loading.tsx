@@ -1,22 +1,16 @@
+import { ExploreSkeleton } from "@/components/discover/ExploreSkeleton";
+import { StageSkeleton } from "@/components/media/StageSkeleton";
 import { Skeleton } from "@/components/ui/skeleton";
-import { MediaCardSkeleton } from "@/components/media/MediaCardSkeleton";
 
-// Inicio: pestañas, buscador, "Populares ahora" y la grilla (mismas columnas
-// que MediaSearch), luego la actividad reciente en dos columnas en web.
+// Inicio: portada con la tira de títulos y, debajo, "¿Qué vemos?"
 export default function Loading() {
   return (
-    <main
-      role="status"
-      aria-label="Cargando inicio"
-      className="mx-auto w-full max-w-4xl flex-1 space-y-10 p-4 sm:p-8 lg:max-w-6xl"
-    >
-      <div className="space-y-6">
-        <Skeleton className="h-9 w-full max-w-md" />
-        <Skeleton className="h-9 w-full" />
-        <Skeleton className="h-3 w-28" />
-        <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 lg:gap-5">
-          <MediaCardSkeleton count={10} />
-        </div>
+    <main role="status" aria-label="Cargando inicio" className="flex-1 overflow-x-clip">
+      <StageSkeleton />
+      <div className="h-[8.3rem] bg-black min-[50rem]:h-40" />
+      <div className="mx-auto w-full max-w-4xl space-y-6 p-4 sm:p-8 lg:max-w-6xl">
+        <Skeleton className="h-8 w-40" />
+        <ExploreSkeleton />
       </div>
       <span className="sr-only">Cargando…</span>
     </main>

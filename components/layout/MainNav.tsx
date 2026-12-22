@@ -6,8 +6,8 @@ import {
   ChartBar,
   House,
   ListBullets,
-  Popcorn,
   UserCircle,
+  VinylRecord,
   type Icon,
 } from "@phosphor-icons/react";
 import { cn } from "@/lib/utils";
@@ -30,14 +30,14 @@ function getNavItems(username: string): NavItem[] {
       shortLabel: "Inicio",
       icon: House,
       matches: (p) =>
-        p === "/" || /^\/(movies|series|albums|search)(\/|$)/.test(p),
+        p === "/" || /^\/(movies|series|discover|search)(\/|$)/.test(p),
     },
     {
-      href: "/discover",
-      label: "¿Qué vemos?",
-      shortLabel: "¿Qué vemos?",
-      icon: Popcorn,
-      matches: (p) => p.startsWith("/discover"),
+      href: "/music",
+      label: "Música",
+      shortLabel: "Música",
+      icon: VinylRecord,
+      matches: (p) => /^\/(music|albums)(\/|$)/.test(p),
     },
     {
       href: "/lists",

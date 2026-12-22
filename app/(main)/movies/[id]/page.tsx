@@ -18,6 +18,9 @@ import { AddToListButton } from "@/components/lists/AddToListButton";
 import { getUserListsWithMedia } from "@/lib/lists";
 import { getPersonDiscoverHref } from "@/lib/discover";
 import { SectionLabel } from "@/components/ui/section-label";
+import { StageTitle } from "@/components/ui/stage-title";
+import { PageTint } from "@/components/layout/PageTint";
+import { getPosterTint } from "@/lib/poster-tint";
 
 function formatRuntime(minutes: number) {
   if (!minutes) return null;
@@ -97,21 +100,22 @@ export default async function MoviePage({
     : [];
 
   const posterUrl = getPosterUrl(movie.poster_path);
+  const tint = await getPosterTint(posterUrl);
   const backdropUrl = getBackdropUrl(movie.backdrop_path);
   const year = movie.release_date?.slice(0, 4);
   const runtime = formatRuntime(movie.runtime);
 
   return (
     <>
+      <PageTint tint={tint} />
       <DetailHero
         title={movie.title}
+        soundtrackSource={{ kind: "movie", id: tmdbId }}
         backdropUrl={backdropUrl}
         posterUrl={posterUrl}
         head={
           <>
-            <h1 className="text-2xl font-semibold leading-tight text-balance sm:text-3xl md:text-4xl">
-              {movie.title}
-            </h1>
+            <StageTitle title={movie.title} />
             {movie.tagline && (
               <p className="hidden italic text-muted-foreground sm:block">{movie.tagline}</p>
             )}
@@ -147,7 +151,7 @@ export default async function MoviePage({
       >
         <div className="flex flex-wrap gap-2">
           {movie.genres.map((g) => (
-            <span key={g.id} className="border border-foreground/15 bg-background/40 px-2 py-0.5 text-xs backdrop-blur">
+            <span key={g.id} className="bg-popover px-2 py-0.5 text-xs">
               {g.name}
             </span>
           ))}

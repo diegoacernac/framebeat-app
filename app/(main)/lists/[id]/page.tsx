@@ -20,6 +20,8 @@ import { DeleteListButton } from "@/components/lists/DeleteListButton";
 import { RandomPickButton } from "@/components/lists/RandomPickButton";
 import { CaretRightIcon, PlusIcon, ScalesIcon, UserPlusIcon } from "@phosphor-icons/react/dist/ssr";
 import { ListHero } from "@/components/lists/ListHero";
+import { PageTint } from "@/components/layout/PageTint";
+import { getPosterTint } from "@/lib/poster-tint";
 import { Button } from "@/components/ui/button";
 import { getMediaHref } from "@/lib/media";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -177,10 +179,13 @@ export default async function ListDetailPage({
     );
   }
 
+  const tint = await getPosterTint(items[0]?.posterUrl ?? null);
+
   return (
     // En web: la lista y sugerencias a la izquierda, añadir/miembros en una
     // columna lateral fija. En móvil todo va en una sola columna, en ese orden.
     <main className="mx-auto w-full max-w-4xl flex-1 space-y-8 p-4 sm:p-8 lg:max-w-6xl animate-in fade-in duration-300">
+      <PageTint tint={tint} />
       <div>
         <ListHero
           backHref="/lists"

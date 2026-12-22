@@ -50,7 +50,7 @@ export function getPersonDiscoverHref(
   return `/discover?${new URLSearchParams({ people }).toString()}`;
 }
 
-type DiscoverSearchParams = {
+export type DiscoverSearchParams = {
   type?: string;
   avail?: string;
   providers?: string;
@@ -61,7 +61,7 @@ type DiscoverSearchParams = {
   people?: string;
 };
 
-// Traduce los searchParams de la URL a filtros. Lo usan la página /discover
+// Traduce los searchParams de la URL a filtros. Lo usan ExploreSection
 // y la ruta /api/discover (scroll infinito), así ambas interpretan igual la URL.
 export function parseDiscoverParams(params: DiscoverSearchParams) {
   const kind: DiscoverKind = params.type === "tv" ? "tv" : "movie";

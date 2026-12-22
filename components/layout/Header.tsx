@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { User } from "@supabase/supabase-js";
 import { Button } from "@/components/ui/button";
+import { Logo } from "./Logo";
 import { LogoutButton } from "./LogoutButton";
 import { BottomNav, DesktopNav } from "./MainNav";
 
@@ -22,8 +23,8 @@ export function Header({ user, profile }: HeaderProps) {
         {/* Mismo ancho y margen lateral que el <main> de cada página: el logo
             queda alineado con los títulos */}
         <nav className="mx-auto flex max-w-4xl items-center justify-between gap-2 px-4 py-3 sm:px-8 md:py-4 lg:max-w-6xl">
-          <Link href="/" className="shrink-0 text-sm font-semibold tracking-tight">
-            FrameBeat
+          <Link href="/" className="shrink-0">
+            <Logo />
           </Link>
           <div className="flex items-center gap-0.5">
             {loggedIn ? (
