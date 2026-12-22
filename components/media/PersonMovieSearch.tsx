@@ -5,6 +5,7 @@ import { PeopleSearch, type Person } from "@/components/discover/PeopleSearch";
 import { MediaCard } from "./MediaCard";
 import { MediaCardSkeleton } from "./MediaCardSkeleton";
 import { getPosterUrl } from "@/lib/tmdb";
+import { useRestorableState } from "@/hooks/useRestorableState";
 
 type Movie = {
   id: number;
@@ -15,11 +16,20 @@ type Movie = {
   overview?: string;
 };
 
-export function PersonMovieSearch() {
-  const [person, setPerson] = useState<Person | null>(null);
-  const [movies, setMovies] = useState<Movie[]>([]);
+type Filmography = {
+  person: Person;
+  movies: Movie[];
   // Rol con el que se armó la filmografía (lo decide la API si no lo sabemos)
-  const [department, setDepartment] = useState<string | null>(null);
+  department: string | null;
+};
+
+export function PersonMovieSearch() {
+  const {
+    value: filmography,
+    setValue: setFilmography,
+    isRestored,
+  } = useRestorableState<Filmography | null>("filmography", null);
+  const [person, setPerson] = useState<Person | null>(filmography?.person ?? null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(false);
   // Cancela la petición anterior si se elige otra persona antes de que responda
@@ -27,10 +37,10 @@ export function PersonMovieSearch() {
 
   async function handleChange(people: Person[]) {
     abortRef.current?.abort();
+    setFilmography(null);
 
     if (people.length === 0) {
       setPerson(null);
-      setMovies([]);
       setLoading(false);
       setError(false);
       return;
@@ -52,15 +62,19 @@ export function PersonMovieSearch() {
       );
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const data = await res.json();
-      setMovies(data.movies ?? []);
-      setDepartment(data.department ?? null);
+      setFilmography({
+        person: selected,
+        movies: data.movies ?? [],
+        department: data.department ?? null,
+      });
     } catch {
       if (controller.signal.aborted) return;
-      setMovies([]);
       setError(true);
     }
     setLoading(false);
   }
+
+  const movies = filmography?.movies ?? [];
 
   return (
     <div className="space-y-6">
@@ -77,7 +91,7 @@ export function PersonMovieSearch() {
 
       {person && !loading && !error && (
         <p className="text-xs text-muted-foreground">
-          {department === "Directing" ? "Dirigidas por " : "Con "}
+          {filmography?.department === "Directing" ? "Dirigidas por " : "Con "}
           <span className="font-medium text-foreground">{person.name}</span>
           {" · "}
           {movies.length} {movies.length === 1 ? "película" : "películas"}
@@ -93,6 +107,7 @@ export function PersonMovieSearch() {
               <MediaCard
                 key={movie.id}
                 index={i}
+                animated={!isRestored}
                 href={`/movies/${movie.id}`}
                 title={movie.title}
                 subtitle={movie.release_date?.slice(0, 4)}

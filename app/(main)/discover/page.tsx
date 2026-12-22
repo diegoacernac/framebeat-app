@@ -4,6 +4,7 @@ import { DiscoverFilters } from "@/components/discover/DiscoverFilters";
 import { DiscoverResults } from "@/components/discover/DiscoverResults";
 import { createClient } from "@/lib/supabase/server";
 import { getSeenIds } from "@/lib/seen";
+import { markRentOrBuyOnly, type DiscoverTitle } from "@/lib/rental";
 
 type DiscoverFiltersInput = Omit<Parameters<typeof discoverMedia>[0], "page">;
 type DiscoverPageResult = Awaited<ReturnType<typeof discoverMedia>>;
@@ -53,6 +54,7 @@ export default async function DiscoverPage({
   const shuffle = params.shuffle === "1";
 
   let result: DiscoverPageResult | null = null;
+  let titles: DiscoverTitle[] = [];
   let startPage = 1;
   let seenIds: string[] = [];
 
@@ -71,11 +73,12 @@ export default async function DiscoverPage({
       getMySeenIds(kind),
     ]);
     result = discovered.result;
+    titles = await markRentOrBuyOnly(kind, result.results);
     startPage = discovered.page;
     seenIds = [...seen];
   }
 
-  // Query string solo con los filtros: "Ver más" le suma &page=N
+  // Query string solo con los filtros: el scroll infinito le suma &page=N
   const filterQuery = new URLSearchParams(
     Object.entries({
       type: params.type,
@@ -88,6 +91,8 @@ export default async function DiscoverPage({
       people: params.people,
     }).filter((entry): entry is [string, string] => Boolean(entry[1]))
   ).toString();
+  // Nueva búsqueda o nuevo "Mezclar" (cambia r) → reinicia la lista acumulada
+  const searchKey = `${filterQuery}|${params.r ?? ""}|${startPage}`;
 
   return (
     // group/discover: mientras DiscoverFilters navega (data-pending), los
@@ -110,9 +115,9 @@ export default async function DiscoverPage({
 
       {result ? (
         <DiscoverResults
-          // Nueva búsqueda o nuevo "Mezclar" (cambia r) → reinicia la lista acumulada
-          key={`${filterQuery}|${params.r ?? ""}|${startPage}`}
-          initialMovies={result.results}
+          key={searchKey}
+          searchKey={searchKey}
+          initialMovies={titles}
           startPage={startPage}
           totalPages={result.totalPages}
           totalResults={result.totalResults}

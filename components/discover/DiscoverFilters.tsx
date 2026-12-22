@@ -7,6 +7,7 @@ import { cn } from "../../lib/utils";
 import { Spinner } from "../ui/spinner";
 import { PeopleSearch, type Person } from "./PeopleSearch";
 import { MOODS, type DiscoverKind } from "@/lib/discover";
+import { useRestorableState } from "@/hooks/useRestorableState";
 import { SectionLabel } from "@/components/ui/section-label";
 import { chipClass } from "@/components/ui/chip";
 import { segmentedGroupClass, segmentedItemClass } from "@/components/ui/segmented";
@@ -76,7 +77,7 @@ export function DiscoverFilters({
   const [runtime, setRuntime] = useState(initialRuntime);
   const [mood, setMood] = useState(initialMood);
   const [people, setPeople] = useState<Person[]>(initialPeople);
-  const [open, setOpen] = useState(!initialCollapsed);
+  const { value: open, setValue: setOpen } = useRestorableState("filters-open", !initialCollapsed);
 
   // isPending dura hasta que el servidor trae los resultados nuevos
   const [isPending, startTransition] = useTransition();

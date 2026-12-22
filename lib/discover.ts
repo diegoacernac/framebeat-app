@@ -62,7 +62,7 @@ type DiscoverSearchParams = {
 };
 
 // Traduce los searchParams de la URL a filtros. Lo usan la página /discover
-// y la ruta /api/discover ("Ver más"), así ambas interpretan igual la URL.
+// y la ruta /api/discover (scroll infinito), así ambas interpretan igual la URL.
 export function parseDiscoverParams(params: DiscoverSearchParams) {
   const kind: DiscoverKind = params.type === "tv" ? "tv" : "movie";
   // Por defecto SOLO lo que tiene dónde verse en Perú; "avail=0" lo desactiva

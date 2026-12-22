@@ -194,6 +194,8 @@ export type WatchProvider = {
 export type WatchProvidersByCountry = {
   link: string;
   flatrate?: WatchProvider[];
+  free?: WatchProvider[];
+  ads?: WatchProvider[];
   rent?: WatchProvider[];
   buy?: WatchProvider[];
 };

@@ -20,6 +20,10 @@ type Props = {
   // Primera fila visible: carga inmediata y prioritaria (es el LCP de la
   // página). El resto sigue en lazy.
   eager?: boolean;
+  // false: sin animación de entrada (ya se vio, o la anima quien la contiene)
+  animated?: boolean;
+  // Solo se puede alquilar o comprar: no está en ninguna suscripción
+  rentOrBuyOnly?: boolean;
 };
 
 export function MediaCard({
@@ -34,6 +38,8 @@ export function MediaCard({
   rating,
   overview,
   eager = false,
+  animated = true,
+  rentOrBuyOnly = false,
 }: Props) {
   const hasRating = rating !== undefined && rating > 0;
 
@@ -44,7 +50,7 @@ export function MediaCard({
         "group block space-y-2",
         // La primera fila (eager) aparece sin animación: arrancar en opacidad 0
         // retrasa el LCP. El resto entra escalonado.
-        !eager && "animate-in fade-in slide-in-from-bottom-2 fill-mode-both duration-300"
+        !eager && animated && "animate-in fade-in slide-in-from-bottom-2 fill-mode-both duration-300"
       )}
       style={{ animationDelay: `${index * 40}ms` }}
     >
@@ -85,6 +91,12 @@ export function MediaCard({
         {seen && (
           <span className="absolute left-1.5 top-1.5 flex items-center gap-0.5 bg-black/75 px-1.5 py-0.5 text-[10px] font-medium text-primary">
             ✓ Vista
+          </span>
+        )}
+        {/* Abajo, para no chocar con "✓ Vista"; el panel del hover la tapa */}
+        {rentOrBuyOnly && (
+          <span className="absolute bottom-1.5 left-1.5 bg-black/75 px-1.5 py-0.5 text-[10px] font-medium text-white">
+            Alquiler o compra
           </span>
         )}
         {overview !== undefined && (

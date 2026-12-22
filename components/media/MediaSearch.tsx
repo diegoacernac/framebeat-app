@@ -1,8 +1,8 @@
 "use client";
 
-import { useState } from "react";
 import { Input } from "@/components/ui/input";
 import { useDebouncedFetch } from "@/hooks/useDebouncedFetch";
+import { useRestorableState } from "@/hooks/useRestorableState";
 import { MediaCard } from "./MediaCard";
 import { MediaCardSkeleton } from "./MediaCardSkeleton";
 import { getPosterUrl } from "@/lib/tmdb";
@@ -26,7 +26,7 @@ type Props = {
 export function MediaSearch({ initialResults = [], kind = "movie" }: Props) {
   const searchUrl = kind === "tv" ? "/api/series/search" : "/api/movies/search";
   const hrefBase = kind === "tv" ? "/series" : "/movies";
-  const [query, setQuery] = useState("");
+  const { value: query, setValue: setQuery, isRestored } = useRestorableState(`${kind}-query`, "");
   const trimmed = query.trim();
   const { data, loading, error } = useDebouncedFetch<{
     results?: MovieResult[];
@@ -43,6 +43,7 @@ export function MediaSearch({ initialResults = [], kind = "movie" }: Props) {
       key={movie.id}
       index={i}
       eager={i < 4}
+      animated={!isRestored}
       href={`${hrefBase}/${movie.id}`}
       title={movie.title}
       subtitle={movie.release_date?.slice(0, 4)}

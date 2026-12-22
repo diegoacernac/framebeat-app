@@ -7,7 +7,8 @@ import { ratings, mediaItems, profiles } from "@/lib/db/schema";
 import { createClient } from "@/lib/supabase/server";
 import { FeedReviewCard } from "@/components/feed/FeedReviewCard";
 import { Button } from "@/components/ui/button";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { RestorableTabs } from "@/components/ui/restorable-tabs";
 import { MediaSearch } from "@/components/media/MediaSearch";
 import { PersonMovieSearch } from "@/components/media/PersonMovieSearch";
 import { getPopularMovies, getPopularTv, getPosterUrl } from "@/lib/tmdb";
@@ -63,7 +64,7 @@ export default async function HomePage() {
 
     return (
       <main className="mx-auto w-full max-w-4xl lg:max-w-6xl flex-1 space-y-10 p-4 sm:p-8">
-        <Tabs defaultValue="title">
+        <RestorableTabs defaultValue="title">
           <TabsList>
             <TabsTrigger value="title">
               <FilmSlateIcon /> Películas
@@ -85,7 +86,7 @@ export default async function HomePage() {
           <TabsContent value="person" className="mt-6">
             <PersonMovieSearch />
           </TabsContent>
-        </Tabs>
+        </RestorableTabs>
 
         {recentReviews.length > 0 && (
           <section className="space-y-4 border-t pt-8">

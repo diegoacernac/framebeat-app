@@ -1,17 +1,24 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { Fragment, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { ShuffleIcon } from "@phosphor-icons/react/dist/ssr";
 import { MediaCard } from "@/components/media/MediaCard";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
-import { getPosterUrl, type TmdbMovieSearchResult } from "@/lib/tmdb";
+import { RevealOnScroll } from "@/components/ui/reveal-on-scroll";
+import { MediaCardSkeleton } from "@/components/media/MediaCardSkeleton";
+import { getPosterUrl } from "@/lib/tmdb";
+import type { DiscoverTitle } from "@/lib/rental";
+import { useInfiniteScroll } from "@/hooks/useInfiniteScroll";
+import { useRestorableState } from "@/hooks/useRestorableState";
 import { cn } from "@/lib/utils";
 import { chipClass } from "@/components/ui/chip";
 
 type Props = {
-  initialMovies: TmdbMovieSearchResult[];
+  // Identifica esta búsqueda: al volver con "atrás" se recupera su lista
+  searchKey: string;
+  initialMovies: DiscoverTitle[];
   startPage: number;
   totalPages: number;
   totalResults: number;
@@ -31,7 +38,12 @@ type Props = {
 const PENDING_DIM =
   "transition-opacity duration-200 group-has-[[data-pending]]/discover:pointer-events-none group-has-[[data-pending]]/discover:opacity-40";
 
+// Escalona la aparición de una fila (5 columnas como máximo)
+const MAX_COLUMNS = 5;
+const REVEAL_STAGGER_MS = 60;
+
 export function DiscoverResults({
+  searchKey,
   initialMovies,
   startPage,
   totalPages,
@@ -43,11 +55,16 @@ export function DiscoverResults({
   kind,
 }: Props) {
   const noun = kind === "tv" ? ["serie", "series"] : ["película", "películas"];
-  const [movies, setMovies] = useState(initialMovies);
-  const [page, setPage] = useState(startPage);
+  const {
+    value: { movies, page },
+    setValue: setLoaded,
+    isRestored,
+  } = useRestorableState(`results|${searchKey}`, { movies: initialMovies, page: startPage });
+  // Las recuperadas ya se vieron: no se vuelven a animar
+  const [restoredCount] = useState(isRestored ? movies.length : 0);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(false);
-  const [hideSeen, setHideSeen] = useState(false);
+  const { value: hideSeen, setValue: setHideSeen } = useRestorableState("hide-seen", false);
   const router = useRouter();
   const [isShuffling, startShuffle] = useTransition();
 
@@ -63,7 +80,9 @@ export function DiscoverResults({
   const hasMore = page < totalPages;
   const seenSet = new Set(seenIds);
   const seenCount = movies.filter((m) => seenSet.has(String(m.id))).length;
-  const visible = hideSeen ? movies.filter((m) => !seenSet.has(String(m.id))) : movies;
+  const visible = movies
+    .map((movie, position) => ({ movie, position }))
+    .filter(({ movie }) => !hideSeen || !seenSet.has(String(movie.id)));
 
   async function loadMore() {
     setLoading(true);
@@ -71,18 +90,23 @@ export function DiscoverResults({
     try {
       const res = await fetch(`/api/discover?${filterQuery}&page=${page + 1}`);
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      const data: { results: TmdbMovieSearchResult[] } = await res.json();
+      const data: { results: DiscoverTitle[] } = await res.json();
       // El orden por popularidad puede moverse entre páginas: evitamos duplicados
-      setMovies((prev) => {
-        const seen = new Set(prev.map((m) => m.id));
-        return [...prev, ...data.results.filter((m) => !seen.has(m.id))];
+      setLoaded((prev) => {
+        const loadedIds = new Set(prev.movies.map((m) => m.id));
+        return {
+          movies: [...prev.movies, ...data.results.filter((m) => !loadedIds.has(m.id))],
+          page: page + 1,
+        };
       });
-      setPage((p) => p + 1);
     } catch {
       setError(true);
     }
     setLoading(false);
   }
+
+  // Tras un error no reintenta solo: espera al botón "Reintentar"
+  const sentinelRef = useInfiniteScroll(hasMore && !loading && !error, loadMore);
 
   if (movies.length === 0) {
     return (
@@ -134,50 +158,51 @@ export function DiscoverResults({
         )}
       </div>
 
-      {visible.length === 0 ? (
+      {visible.length === 0 && !hasMore ? (
         <p className="text-sm text-muted-foreground animate-in fade-in duration-300">
-          Ya viste todas las de esta tanda.
-          {hasMore ? " Prueba con «Ver más»." : ""}
+          Ya viste todas las de esta búsqueda.
         </p>
       ) : (
         <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 lg:gap-5">
-          {visible.map((movie, i) => (
-            <MediaCard
-              key={movie.id}
-              // La animación escalonada solo para la tanda nueva, no para las 40 anteriores
-              index={i % 20}
-              eager={i < 4}
-              href={`${kind === "tv" ? "/series" : "/movies"}/${movie.id}`}
-              title={movie.title}
-              subtitle={movie.release_date?.slice(0, 4)}
-              posterUrl={getPosterUrl(movie.poster_path, "w342")}
-              seen={seenSet.has(String(movie.id))}
-              rating={movie.vote_average}
-              overview={movie.overview}
-            />
-          ))}
+          {visible.map(({ movie, position }, i) => {
+            const isFirstBatch = position < initialMovies.length;
+            const card = (
+              <MediaCard
+                index={isFirstBatch ? i : 0}
+                eager={i < 4}
+                animated={isFirstBatch && position >= restoredCount}
+                href={`${kind === "tv" ? "/series" : "/movies"}/${movie.id}`}
+                title={movie.title}
+                subtitle={movie.release_date?.slice(0, 4)}
+                posterUrl={getPosterUrl(movie.poster_path, "w342")}
+                seen={seenSet.has(String(movie.id))}
+                rating={movie.vote_average}
+                overview={movie.overview}
+                rentOrBuyOnly={movie.rentOrBuyOnly}
+              />
+            );
+            return isFirstBatch || position < restoredCount ? (
+              <Fragment key={movie.id}>{card}</Fragment>
+            ) : (
+              <RevealOnScroll key={movie.id} delayMs={(i % MAX_COLUMNS) * REVEAL_STAGGER_MS}>
+                {card}
+              </RevealOnScroll>
+            );
+          })}
+          {loading && <MediaCardSkeleton count={MAX_COLUMNS} />}
         </div>
       )}
 
       {error && (
-        <p className="text-sm text-destructive">
-          No se pudieron cargar más {noun[1]}. Intenta de nuevo.
-        </p>
-      )}
-
-      {hasMore && (
-        <div className="flex justify-center">
-          <Button variant="outline" onClick={loadMore} disabled={loading}>
-            {loading ? (
-              <>
-                <Spinner /> Cargando...
-              </>
-            ) : (
-              "Ver más"
-            )}
+        <div className="flex flex-wrap items-center justify-center gap-3">
+          <p className="text-sm text-destructive">No se pudieron cargar más {noun[1]}.</p>
+          <Button variant="outline" onClick={loadMore}>
+            Reintentar
           </Button>
         </div>
       )}
+
+      <div ref={sentinelRef} aria-hidden />
     </div>
   );
 }

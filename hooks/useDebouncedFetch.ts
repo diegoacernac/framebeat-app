@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
+import { useRestorableState } from "./useRestorableState";
 
 type Result<T> = { url: string; data: T | null; error: boolean };
 
@@ -10,7 +11,9 @@ type Result<T> = { url: string; data: T | null; error: boolean };
 export function useDebouncedFetch<T>(url: string | null, delay = 300) {
   // Guardamos a qué url pertenece la respuesta: si no coincide con la actual,
   // todavía estamos esperando. Así no hace falta resetear estado en el efecto.
-  const [result, setResult] = useState<Result<T> | null>(null);
+  // Restaurable: al volver con "atrás" los resultados están desde el primer
+  // render y el navegador puede recuperar el scroll.
+  const { value: result, setValue: setResult } = useRestorableState<Result<T> | null>("fetch", null);
 
   useEffect(() => {
     if (!url) return;
@@ -32,7 +35,7 @@ export function useDebouncedFetch<T>(url: string | null, delay = 300) {
       clearTimeout(timer);
       controller.abort();
     };
-  }, [url, delay]);
+  }, [url, delay, setResult]);
 
   const current = url && result?.url === url ? result : null;
   return {
