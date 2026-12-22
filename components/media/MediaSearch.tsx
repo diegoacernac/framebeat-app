@@ -57,7 +57,7 @@ export function MediaSearch({ kind, seenIds, hasFilters, filters, children }: Pr
       href={`${hrefBase}/${movie.id}`}
       title={movie.title}
       subtitle={movie.release_date?.slice(0, 4)}
-      imageUrl={getPosterUrl(movie.poster_path, "w342")}
+      imageUrl={getPosterUrl(movie.poster_path)}
       rating={movie.vote_average}
       overview={movie.overview}
       seen={seenSet.has(String(movie.id))}

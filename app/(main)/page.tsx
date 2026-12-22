@@ -58,7 +58,7 @@ export default async function HomePage({
   const features = [
     { title: "Descubre", text: "Qué ver esta noche según plataforma, género o director, con dónde verlo en Perú." },
     { title: "Listas compartidas", text: "Arma listas con tu pareja o amigos, márquenlas como vistas y dejen que la app sugiera más." },
-    { title: "Califica", text: "Estrellas y reseñas de películas, temporadas y álbumes. Compara gustos en tus estadísticas." },
+    { title: "Califica", text: "Estrellas y reseñas de películas, temporadas y álbumes. Tu perfil te muestra cómo repartes tus notas." },
   ];
 
   return (

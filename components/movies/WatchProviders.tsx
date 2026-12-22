@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import Image from "next/image";
 import { ArrowUpRightIcon } from "@phosphor-icons/react/dist/ssr";
 import {
@@ -5,6 +6,7 @@ import {
   type WatchProvider,
   type WatchProvidersByCountry,
 } from "@/lib/tmdb";
+import { getTitleLinks, type MediaKind, type TitleLinks } from "@/lib/title-links";
 import { getProviderLink } from "@/lib/watchLinks";
 import { sectionTitleClass } from "@/components/layout/FullSection";
 import { SectionLabel } from "@/components/ui/section-label";
@@ -15,11 +17,13 @@ function ProviderList({
   title,
   providers,
   mediaTitle,
+  titleLinks,
   aggregateLink,
 }: {
   title: string;
   providers: ProviderEntry[];
   mediaTitle: string;
+  titleLinks: TitleLinks;
   aggregateLink: string;
 }) {
   if (!providers.length) return null;
@@ -37,7 +41,7 @@ function ProviderList({
       <div className="divide-y border-y">
         {sorted.map(({ provider: p, note }) => {
           const logo = getProviderLogoUrl(p.logo_path, "w92");
-          const href = getProviderLink(p, mediaTitle, aggregateLink);
+          const href = getProviderLink(p, mediaTitle, titleLinks, aggregateLink);
           return (
             <a
               key={p.provider_id}
@@ -89,16 +93,42 @@ function rentOrBuy(providers: WatchProvidersByCountry): ProviderEntry[] {
   }));
 }
 
-export function WatchProviders({
-  providers,
-  title,
-  myPlatformIds,
-}: {
+type WatchProvidersProps = {
   providers: WatchProvidersByCountry | null;
   title: string;
   // Las que marcó en su perfil: van primero y aparte
   myPlatformIds: number[];
-}) {
+};
+
+// La lista sale al instante con enlaces a la búsqueda de cada plataforma, y se
+// reemplaza cuando llegan los de la ficha exacta
+export function WatchProviders({
+  kind,
+  tmdbId,
+  ...props
+}: WatchProvidersProps & { kind: MediaKind; tmdbId: number }) {
+  return (
+    <Suspense fallback={<ProviderSections {...props} titleLinks={{}} />}>
+      <ExactProviderSections {...props} kind={kind} tmdbId={tmdbId} />
+    </Suspense>
+  );
+}
+
+async function ExactProviderSections({
+  kind,
+  tmdbId,
+  ...props
+}: WatchProvidersProps & { kind: MediaKind; tmdbId: number }) {
+  const titleLinks = await getTitleLinks(kind, tmdbId).catch(() => ({}));
+  return <ProviderSections {...props} titleLinks={titleLinks} />;
+}
+
+function ProviderSections({
+  providers,
+  title,
+  titleLinks,
+  myPlatformIds,
+}: WatchProvidersProps & { titleLinks: TitleLinks }) {
   const hasAny =
     (providers?.flatrate?.length ?? 0) > 0 ||
     (providers?.rent?.length ?? 0) > 0 ||
@@ -128,18 +158,21 @@ export function WatchProviders({
         title="En tus plataformas"
         providers={mine}
         mediaTitle={title}
+        titleLinks={titleLinks}
         aggregateLink={providers.link}
       />
       <ProviderList
         title={mine.length > 0 ? "Otras suscripciones" : "Suscripción"}
         providers={subscriptions.filter((entry) => !isMine(entry))}
         mediaTitle={title}
+        titleLinks={titleLinks}
         aggregateLink={providers.link}
       />
       <ProviderList
         title="Alquiler o compra"
         providers={rentOrBuy(providers)}
         mediaTitle={title}
+        titleLinks={titleLinks}
         aggregateLink={providers.link}
       />
       {providers.link && (

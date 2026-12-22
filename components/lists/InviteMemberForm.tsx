@@ -44,17 +44,15 @@ export function InviteMemberForm({ listId }: { listId: string }) {
   }
 
   return (
-    // Una sola línea: campo + botón pegados (el botón ya no compite con el ámbar
-    // de la cabecera)
-    <form onSubmit={handleSubmit} className="flex flex-wrap">
+    <form onSubmit={handleSubmit} className="flex flex-wrap gap-x-3">
       <Input
         placeholder="@usuario"
         aria-label="Usuario a invitar"
         value={username}
         onChange={(e) => setUsername(e.target.value)}
-        className="h-9 min-w-0 flex-1 border-r-0"
+        className="h-11 min-w-0 flex-1 px-3.5 md:h-11 md:text-sm"
       />
-      <Button type="submit" variant="outline" disabled={loading || !username.trim()} className="h-9 px-3">
+      <Button type="submit" variant="outline" disabled={loading || !username.trim()} className="h-11 px-5">
         {loading ? <Spinner /> : <UserPlusIcon size={15} />}
         {loading ? "Invitando" : "Invitar"}
       </Button>

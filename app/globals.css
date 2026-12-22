@@ -116,27 +116,6 @@
   --ring: oklch(1 0 0);
 }
 
-/* La pared del videoclub (página con data-wall: Mis listas): el ámbar pasa a
-   ser el fondo, con texto oscuro. Header y menú lo siguen solos. */
-.dark:has([data-wall]) {
-  --background: oklch(0.8 0.155 78);
-  --foreground: oklch(0.2 0.04 60);
-  --card: oklch(0.86 0.13 82);
-  --card-foreground: oklch(0.2 0.04 60);
-  --popover: oklch(0.9 0.1 84);
-  --popover-foreground: oklch(0.2 0.04 60);
-  --primary: oklch(0.24 0.05 55);
-  --primary-foreground: oklch(0.88 0.14 82);
-  --muted: oklch(0.74 0.145 74);
-  --muted-foreground: oklch(0.32 0.06 58);
-  --secondary: oklch(0.72 0.14 72);
-  --secondary-foreground: oklch(0.2 0.04 60);
-  --destructive: oklch(0.42 0.16 28);
-  --border: oklch(0.3 0.06 58 / 30%);
-  --input: oklch(0.3 0.06 58 / 45%);
-  --ring: oklch(0.2 0.04 60);
-}
-
 /* Margen lateral de las secciones que van de borde a borde: su contenido queda
    alineado con los <main> centrados (max-w-4xl, y max-w-page desde lg). */
 :root {
@@ -200,10 +179,6 @@
       background: linear-gradient(to bottom, transparent 25svh, rgb(0 0 0 / 0.55) 100svh);
     }
   }
-  html:has([data-wall])::before,
-  html:has([data-wall]) body::after {
-    content: none;
-  }
   input,
   textarea {
     @apply font-sans;
@@ -254,6 +229,15 @@ body::before {
 @media (max-width: 47.99rem) {
   body:has([data-bottom-nav]) {
     padding-bottom: calc(5rem + env(safe-area-inset-bottom));
+  }
+}
+
+/* Mis listas (data-rooms): el scroll siempre termina en una lista completa,
+   nunca entre dos. En pantallas muy bajas (un móvil echado) una lista no entra
+   entera, así que se desplaza libre. */
+@media (min-height: 34rem) {
+  html:has([data-rooms]) {
+    scroll-snap-type: y mandatory;
   }
 }
 

@@ -3,7 +3,6 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
-  ChartBar,
   House,
   ListBullets,
   UserCircle,
@@ -45,13 +44,6 @@ function getNavItems(username: string): NavItem[] {
       shortLabel: "Listas",
       icon: ListBullets,
       matches: (p) => p.startsWith("/lists"),
-    },
-    {
-      href: "/stats",
-      label: "Estadísticas",
-      shortLabel: "Estadísticas",
-      icon: ChartBar,
-      matches: (p) => p.startsWith("/stats"),
     },
     {
       href: `/u/${username}`,
@@ -107,7 +99,7 @@ export function BottomNav({ username }: { username: string }) {
       // rellenar esa franja.
       className="fixed inset-x-3 bottom-[max(0.5rem,env(safe-area-inset-bottom))] z-40 rounded-full border bg-popover px-2 shadow-lg shadow-black/40 md:hidden"
     >
-      <ul className="grid grid-cols-5">
+      <ul className="grid grid-cols-4">
         {getNavItems(username).map((item) => {
           const active = item.matches(pathname);
           const ItemIcon = item.icon;
@@ -131,8 +123,7 @@ export function BottomNav({ username }: { username: string }) {
                     "group-active:scale-90"
                   )}
                 />
-                {/* tracking-tighter: "Estadísticas" entra aun en pantallas de 360px */}
-                <span className="max-w-full truncate px-0.5 leading-none tracking-tighter">{item.shortLabel}</span>
+                <span className="max-w-full truncate px-0.5 leading-none">{item.shortLabel}</span>
               </Link>
             </li>
           );

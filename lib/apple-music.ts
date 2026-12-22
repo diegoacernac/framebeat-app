@@ -76,7 +76,7 @@ function resizeCover(url: string | undefined, size: number) {
   return url?.replace(/\/\d+x\d+bb\.(\w+)$/, `/${size}x${size}bb.$1`) ?? null;
 }
 
-const COVER_SIZE = 600;
+const COVER_SIZE = 1200;
 
 export function toAlbum(item: ItunesCollection): Album {
   return {

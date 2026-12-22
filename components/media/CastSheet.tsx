@@ -35,7 +35,7 @@ export function CastSheet({ cast }: { cast: CastMember[] }) {
         style={{ "--columns": columns } as CSSProperties}
       >
         {people.map((actor) => {
-          const photo = getProfileUrl(actor.profile_path, "h632");
+          const photo = getProfileUrl(actor.profile_path, "original");
           return (
             <li key={actor.id} className="relative aspect-[2/3] min-[50rem]:aspect-auto min-[50rem]:min-h-72">
               <Link
@@ -48,7 +48,7 @@ export function CastSheet({ cast }: { cast: CastMember[] }) {
                     src={photo}
                     alt=""
                     fill
-                    sizes="(min-width: 50rem) 20vw, 34vw"
+                    sizes="(min-width: 50rem) 25vw, 34vw"
                     className="object-cover object-top transition-transform duration-500 group-hover:scale-105"
                   />
                 ) : (

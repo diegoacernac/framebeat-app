@@ -34,6 +34,8 @@ export function PosterTile({
   overview,
   seen = false,
   rentOrBuyOnly = false,
+  // En táctil no hay hover, y muchas portadas de álbum no dicen qué son
+  isLabeledOnTouch = shape === "square",
   index,
   animated,
 }: {
@@ -48,6 +50,7 @@ export function PosterTile({
   seen?: boolean;
   // Solo se puede alquilar o comprar: no está en ninguna suscripción
   rentOrBuyOnly?: boolean;
+  isLabeledOnTouch?: boolean;
   index: number;
   // false: sin animación de entrada (ya se vio)
   animated: boolean;
@@ -69,7 +72,7 @@ export function PosterTile({
           src={imageUrl}
           alt={title}
           fill
-          sizes="(min-width: 50rem) 17vw, 34vw"
+          sizes="(min-width: 50rem) 17vw, 50vw"
           className={cn(
             "object-cover transition-opacity duration-200",
             seen && "opacity-40 group-hover:opacity-100 group-focus-visible:opacity-100"
@@ -84,8 +87,7 @@ export function PosterTile({
         className={cn(
           "absolute inset-0 flex flex-col justify-end gap-1 bg-gradient-to-t from-black via-black/70 to-transparent p-3 text-white",
           "opacity-0 transition-opacity duration-200 group-hover:opacity-100 group-focus-visible:opacity-100",
-          // En táctil no hay hover, y muchas portadas de álbum no dicen qué son
-          shape === "square" && "pointer-coarse:via-transparent pointer-coarse:p-2 pointer-coarse:opacity-100"
+          isLabeledOnTouch && "pointer-coarse:via-transparent pointer-coarse:p-2 pointer-coarse:opacity-100"
         )}
       >
         <span className="line-clamp-2 text-sm font-semibold leading-snug">{title}</span>
@@ -94,7 +96,7 @@ export function PosterTile({
           {rating !== undefined && rating > 0 && <span className="shrink-0">★ {rating.toFixed(1)}</span>}
         </span>
         {overview && (
-          <span className="line-clamp-4 font-sans text-xs leading-snug text-white/75">{overview}</span>
+          <span className="line-clamp-4 font-sans text-xs leading-snug text-white/75 pointer-coarse:hidden">{overview}</span>
         )}
       </span>
     </Link>

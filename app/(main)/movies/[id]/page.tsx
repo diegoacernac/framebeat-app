@@ -194,7 +194,15 @@ export default async function MoviePage({
       <main className="flex-1">
         <WatchAndRate
           id="calificar"
-          providers={<WatchProviders providers={watchProviders} title={movie.title} myPlatformIds={myPlatformIds} />}
+          providers={
+            <WatchProviders
+              kind="movie"
+              tmdbId={tmdbId}
+              providers={watchProviders}
+              title={movie.title}
+              myPlatformIds={myPlatformIds}
+            />
+          }
           ticket={
             <RatingTicket
               heading="Tu calificación"

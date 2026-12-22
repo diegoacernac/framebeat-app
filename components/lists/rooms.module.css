@@ -1,0 +1,177 @@
+/* Mis listas: cada lista llena la pantalla y el scroll encaja en ella (ver
+   data-rooms en globals.css) */
+.room {
+  --above: 0rem;
+  --below: 0rem;
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 1.75rem;
+  /* lvh: desde iOS 26 la página se ve por debajo de la barra de Safari, y con
+     svh asomaría ahí la lista siguiente. Lo que tapan esa barra y el menú se
+     deja libre abajo. */
+  min-height: calc(100lvh - var(--above) - var(--below));
+  padding-bottom: calc(100lvh - 100svh + 5.5rem + env(safe-area-inset-bottom));
+  overflow: clip;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+  background: #000;
+  color: #fff;
+}
+/* La primera comparte pantalla con el header, y encaja con él a la vista */
+.first {
+  --above: var(--rooms-header);
+  scroll-margin-top: var(--rooms-header);
+}
+/* La última comparte pantalla con el pie. Darle al pie su propio encaje haría
+   que la página abra abajo: es lo único que hay mientras cargan las listas. */
+.last {
+  --below: var(--rooms-footer);
+  padding-bottom: calc(100lvh - 100svh + 1.5rem);
+}
+.rooms {
+  --rooms-header: 3.375rem;
+  /* Pie en dos líneas y el espacio que <body> deja para el menú */
+  --rooms-footer: calc(9.0625rem + env(safe-area-inset-bottom));
+}
+.intro {
+  scroll-snap-align: start;
+  scroll-margin-top: var(--rooms-header);
+}
+
+.scene {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+}
+.scene img {
+  object-fit: cover;
+}
+.scene::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(rgb(0 0 0 / 0.45), transparent 22% 34%, rgb(0 0 0 / 0.9) 80%);
+}
+
+.info {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  padding-inline: var(--gutter);
+}
+.title {
+  font-size: clamp(3rem, 8vw, 8rem);
+  font-stretch: 115%;
+  font-weight: 800;
+  line-height: 0.92;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+.longTitle {
+  font-size: clamp(2.25rem, 5vw, 5rem);
+  font-stretch: 90%;
+}
+
+.posters {
+  display: flex;
+  overflow: auto hidden;
+  scrollbar-width: none;
+}
+.posters li {
+  flex: 0 0 28vw;
+}
+.posters a {
+  position: relative;
+  display: block;
+  aspect-ratio: 2 / 3;
+  overflow: hidden;
+  background: #000;
+}
+.posters a:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: -3px;
+}
+.posters img {
+  object-fit: cover;
+  transition: scale 0.3s, opacity 0.3s;
+}
+.posters a[data-seen="true"] img {
+  opacity: 0.35;
+}
+.posters a:is(:hover, :focus-visible) img {
+  opacity: 1;
+  scale: 1.06;
+}
+.seen {
+  position: absolute;
+  top: 0.5rem;
+  right: 0.5rem;
+  display: grid;
+  place-items: center;
+  width: 1.375rem;
+  height: 1.375rem;
+  border-radius: 50%;
+  background: var(--primary);
+  color: var(--primary-foreground);
+}
+
+@media (min-width: 50rem) {
+  .rooms {
+    --rooms-header: var(--header-height);
+    --rooms-footer: 3.0625rem;
+  }
+  .room,
+  .last {
+    padding-bottom: 0;
+  }
+  .info {
+    flex-direction: row;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 4vw;
+  }
+  /* Hasta 16 pósters entran sin deslizar; con pocos no pasan de un tamaño */
+  .posters li {
+    flex: 1 0 6vw;
+    max-width: min(16.67vw, 20svh);
+  }
+}
+
+/* Al llegar a una lista, la escena se asienta y el texto y los pósters suben.
+   Con tiempo propio y no atado al scroll: al encajar, el navegador recorre el
+   último tramo de golpe y el efecto se vería cortado. data-away lo pone
+   useRoomReveal en las listas que no están en pantalla. */
+@media (prefers-reduced-motion: no-preference) {
+  .room {
+    --soft: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .scene img {
+    transition: opacity 1.2s ease-out, scale 2s var(--soft);
+  }
+  .info > *,
+  .posters li {
+    transition: opacity 0.9s ease-out, translate 1.2s var(--soft);
+  }
+  .info > * {
+    transition-delay: 0.1s;
+  }
+  .posters li {
+    transition-delay: calc(0.2s + min(var(--index), 12) * 0.04s);
+  }
+
+  .room[data-away] .scene img {
+    opacity: 0.35;
+    scale: 1.08;
+  }
+  .room[data-away] :is(.info > *, .posters li) {
+    opacity: 0;
+    translate: 0 2rem;
+  }
+  /* Vuelve a su punto de partida fuera de la vista, sin animarse */
+  .room[data-away] :is(.scene img, .info > *, .posters li) {
+    transition: none;
+  }
+}

@@ -36,7 +36,7 @@ export function RatingTicket({
         )}
       </div>
       <div className={styles.stub}>
-        {posterUrl && <Image src={posterUrl} alt="" fill sizes="240px" className="object-cover" />}
+        {posterUrl && <Image src={posterUrl} alt="" fill sizes="380px" className="object-cover" />}
       </div>
     </div>
   );

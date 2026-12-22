@@ -180,7 +180,15 @@ export default async function SeriesPage({
       <main className="flex-1">
         <WatchAndRate
           id="temporadas"
-          providers={<WatchProviders providers={watchProviders} title={tv.name} myPlatformIds={myPlatformIds} />}
+          providers={
+            <WatchProviders
+              kind="tv"
+              tmdbId={tvId}
+              providers={watchProviders}
+              title={tv.name}
+              myPlatformIds={myPlatformIds}
+            />
+          }
           ticket={
             selectedSeason && (
               <>

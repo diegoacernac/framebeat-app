@@ -4,7 +4,7 @@ import { useState } from "react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { CheckIcon } from "@phosphor-icons/react/dist/ssr";
-import { SectionLabel } from "@/components/ui/section-label";
+import { sectionTitleClass } from "@/components/layout/FullSection";
 import type { PlatformOption } from "@/lib/platforms";
 import { cn } from "@/lib/utils";
 
@@ -49,8 +49,8 @@ export function MyPlatforms({
   }
 
   return (
-    <section className="space-y-3">
-      <SectionLabel>Mis plataformas</SectionLabel>
+    <section className="space-y-4">
+      <h2 className={sectionTitleClass}>Mis plataformas</h2>
       <p className="max-w-[68ch] font-sans text-sm text-muted-foreground">
         Marca las que pagas: salen primero en «Dónde verla» y puedes filtrar por ellas en Inicio.
       </p>

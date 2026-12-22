@@ -63,17 +63,26 @@ export async function tmdbFetch<T>(path: string, params: Record<string, string> 
   return res.json();
 }
 
-export function getPosterUrl(path: string | null, size: "w92" | "w185" | "w342" | "w500" | "original" = "w500") {
+// Los tamaños por defecto son los del uso más grande en pantallas retina:
+// next/image los reduce a lo que ocupa cada imagen, pero no puede agrandarlos.
+export function getPosterUrl(path: string | null, size: "w92" | "w185" | "w780" | "original" = "w780") {
   if (!path) return null;
   return `${TMDB_IMAGE_BASE}/${size}${path}`;
 }
 
-export function getBackdropUrl(path: string | null, size: "w780" | "w1280" | "original" = "w1280") {
+// Cambia el tamaño de una imagen de TMDB ya armada. Sirve sobre todo para los
+// pósters guardados en la base, que están a 185 px y en grande se ven borrosos.
+// Las portadas de álbum no son de TMDB y quedan igual.
+export function resizeTmdbImage(url: string | null, size: "w780" | "original") {
+  return url?.replace(/\/t\/p\/\w+\//, `/t/p/${size}/`) ?? null;
+}
+
+export function getBackdropUrl(path: string | null, size: "w780" | "original" = "original") {
   if (!path) return null;
   return `${TMDB_IMAGE_BASE}/${size}${path}`;
 }
 
-export function getProfileUrl(path: string | null, size: "w45" | "w185" | "h632" = "w185") {
+export function getProfileUrl(path: string | null, size: "w45" | "w185" | "original" = "w185") {
   if (!path) return null;
   return `${TMDB_IMAGE_BASE}/${size}${path}`;
 }

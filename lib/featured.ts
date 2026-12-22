@@ -65,6 +65,11 @@ async function getTitleSource(kind: DiscoverKind, id: number): Promise<TitleSour
   return { ...tv, title: tv.name, date: tv.first_air_date };
 }
 
+// Un título suelto con lo que necesita una portada; null si no tiene imágenes
+export async function getStageTitle(kind: DiscoverKind, id: number) {
+  return toFeaturedTitle(kind, await getTitleSource(kind, id), null);
+}
+
 // Fisher-Yates: todos los órdenes tienen la misma probabilidad
 function shuffle<T>(items: T[]): T[] {
   const shuffled = [...items];

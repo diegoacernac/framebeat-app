@@ -5,30 +5,27 @@ import { Button } from "../ui/button";
 import { Spinner } from "../ui/spinner";
 import { cn } from "@/lib/utils";
 
-// Botón "Añadir" de los resultados y sugerencias: pasa a "✓ En la lista"
-// y se queda así, para seguir eligiendo otras sin perder de vista cuáles ya están
+// Botón + sobre un póster: pasa a ✓ y se queda así, para seguir eligiendo
+// otras sin perder de vista cuáles ya están
 export function AddMediaButton({
+  title,
   inList,
   adding,
   onAdd,
-  compact = false,
 }: {
+  title: string;
   inList: boolean;
   adding: boolean;
   onAdd: () => void;
-  compact?: boolean;
 }) {
   if (inList) {
     return (
       <span
-        className={cn(
-          "flex shrink-0 items-center justify-center gap-1 text-xs font-medium text-primary",
-          compact ? "size-7 bg-black/75" : "min-w-20"
-        )}
-        aria-label="En la lista"
+        role="img"
+        aria-label={`${title} ya está en la lista`}
+        className="flex size-9 items-center justify-center rounded-full bg-primary text-primary-foreground"
       >
-        <CheckIcon size={12} weight="bold" />
-        {!compact && "En la lista"}
+        <CheckIcon size={15} weight="bold" />
       </span>
     );
   }
@@ -36,22 +33,13 @@ export function AddMediaButton({
   return (
     <Button
       type="button"
-      size={compact ? "icon-sm" : "sm"}
+      size="icon-lg"
       disabled={adding}
       onClick={onAdd}
-      aria-label={compact ? "Añadir a la lista" : undefined}
-      className={compact ? undefined : "min-w-20"}
+      aria-label={`Añadir "${title}" a la lista`}
+      className="rounded-full border-white/45 bg-black/60 text-white hover:border-transparent hover:bg-primary hover:text-primary-foreground"
     >
-      {adding ? (
-        <>
-          <Spinner size={12} />
-          {!compact && " Añadiendo"}
-        </>
-      ) : compact ? (
-        <PlusIcon size={14} weight="bold" />
-      ) : (
-        "Añadir"
-      )}
+      {adding ? <Spinner size={14} /> : <PlusIcon size={16} weight="bold" />}
     </Button>
   );
 }

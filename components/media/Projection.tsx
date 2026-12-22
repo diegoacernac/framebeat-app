@@ -3,6 +3,7 @@
 import { useRef } from "react";
 import Image from "next/image";
 import { useUnwindSpin } from "@/hooks/useUnwindSpin";
+import { resizeTmdbImage } from "@/lib/tmdb";
 import { cn } from "@/lib/utils";
 import styles from "./projection.module.css";
 
@@ -23,11 +24,13 @@ export function Projection({
 }) {
   const surfaceRef = useRef<HTMLDivElement>(null);
   useUnwindSpin(surfaceRef, isRecord);
+  // El póster se recorta en cuadrado a casi toda la altura de la portada
+  const sleeve = resizeTmdbImage(sleeveUrl, "original");
 
   return (
     <div className={cn(styles.projection, isRecord && styles.record)}>
       <div className={styles.sleeve}>
-        {sleeveUrl && <Image src={sleeveUrl} alt="" fill sizes="(min-width: 800px) 34vw, 58vw" />}
+        {sleeve && <Image src={sleeve} alt="" fill sizes="(min-width: 800px) 38vw, 58vw" />}
       </div>
       <div className={styles.medium}>
         <div ref={surfaceRef} className={styles.surface} data-spinning={isSpinning}>

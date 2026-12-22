@@ -175,7 +175,7 @@ export function DiscoverResults({
                 href={`${kind === "tv" ? "/series" : "/movies"}/${movie.id}`}
                 title={movie.title}
                 subtitle={movie.release_date?.slice(0, 4)}
-                imageUrl={getPosterUrl(movie.poster_path, "w342")}
+                imageUrl={getPosterUrl(movie.poster_path)}
                 seen={seenSet.has(String(movie.id))}
                 rating={movie.vote_average}
                 overview={movie.overview}
