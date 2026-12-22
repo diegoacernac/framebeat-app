@@ -1,0 +1,55 @@
+/* Papel claro con el tono del póster: dentro, los colores del tema se
+   invierten para que el formulario se lea en oscuro sobre claro */
+.ticket {
+  --stub: 0rem;
+  --notch: 0.875rem;
+  --foreground: oklch(0.2 calc(var(--tint-chroma) * 0.6) var(--tint-hue));
+  --muted-foreground: oklch(0.4 calc(var(--tint-chroma) * 0.7) var(--tint-hue));
+  --primary: oklch(0.36 var(--tint-chroma) var(--tint-hue));
+  --primary-foreground: oklch(1 0 0);
+  --destructive: oklch(0.45 0.17 27);
+  --border: oklch(0.2 0 0 / 25%);
+  --input: oklch(0.2 0 0 / 35%);
+  --ring: oklch(0.2 0 0);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--stub);
+  color: var(--foreground);
+  background: oklch(0.9 calc(var(--tint-chroma) * 0.5) var(--light-hue));
+  border-radius: 1.25rem;
+}
+.main {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 1.75rem;
+  padding: 1.5rem;
+}
+.main textarea {
+  min-height: 7rem;
+  padding: 0.75rem;
+  font-size: 1rem;
+  background: oklch(1 0 0 / 45%);
+}
+.stub {
+  position: relative;
+  overflow: hidden;
+}
+
+@media (min-width: 50rem) {
+  .ticket {
+    --stub: 34%;
+    min-height: min(34rem, 68svh);
+    /* Muescas arriba y abajo, donde se corta el talón */
+    mask:
+      radial-gradient(circle var(--notch) at calc(100% - var(--stub)) 0, transparent 98%, #000),
+      radial-gradient(circle var(--notch) at calc(100% - var(--stub)) 100%, transparent 98%, #000);
+    mask-composite: intersect;
+  }
+  .main {
+    padding: 2.5rem;
+  }
+  .stub {
+    border-left: 3px dashed oklch(0.9 calc(var(--tint-chroma) * 0.5) var(--light-hue));
+    border-radius: 0 1.25rem 1.25rem 0;
+  }
+}

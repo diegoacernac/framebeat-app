@@ -1,7 +1,9 @@
+import Link from "next/link";
 import { StarIcon } from "@phosphor-icons/react/dist/ssr";
 
 // Atajo en la cabecera de la ficha: baja hasta el formulario de calificación.
-// Si ya calificaste muestra tu nota, así se ve sin hacer scroll.
+// Si ya calificaste muestra tu nota, así se ve sin hacer scroll. Usa Link y no
+// <a>: Next no reconoce la entrada que deja un ancla nativa y "atrás" fallaría.
 export function RateShortcut({
   href,
   stars,
@@ -12,7 +14,7 @@ export function RateShortcut({
   label?: string;
 }) {
   return (
-    <a
+    <Link
       href={href}
       className="inline-flex h-8 items-center gap-1.5 border border-foreground/20 bg-background/40 px-2.5 text-xs font-medium backdrop-blur transition-colors hover:border-primary hover:text-primary"
     >
@@ -24,6 +26,6 @@ export function RateShortcut({
       ) : (
         label
       )}
-    </a>
+    </Link>
   );
 }

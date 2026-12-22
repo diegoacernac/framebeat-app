@@ -1,0 +1,68 @@
+.grid {
+  display: grid;
+  gap: 1.5rem 4vw;
+  padding-bottom: 2rem;
+}
+.copy {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  min-width: 0;
+  padding-inline: var(--gutter);
+}
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+/* En móvil la imagen va primero, aunque en el HTML el título esté antes */
+.projection {
+  order: -1;
+  min-width: 0;
+  height: 58vw;
+}
+
+@media (min-width: 50rem) {
+  .stage {
+    --strip-height: 0rem;
+    --stage-padding: 2rem;
+    display: flex;
+    flex-direction: column;
+    min-height: calc(100svh - var(--header-height));
+  }
+  .withStrip {
+    --strip-height: 10rem;
+  }
+  .grid {
+    flex: 1;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    /* El alto lo pone la pantalla, o el texto si no entra (sinopsis abierta):
+       la imagen siempre mide lo mismo que el texto. 36rem y 40vw
+       mantienen la imagen apaisada y el disco del mismo alto que ella */
+    grid-template-rows: minmax(
+      min-content,
+      min(36rem, 40vw, 100svh - var(--header-height) - var(--strip-height) - 2 * var(--stage-padding))
+    );
+    align-content: center;
+    padding: var(--stage-padding) var(--gutter);
+  }
+  .copy {
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding-inline: 0;
+  }
+  /* Cada bloque del texto se reparte en el alto de la imagen, sin dejar un
+     solo hueco grande entre el título y la sinopsis */
+  .body {
+    display: contents;
+  }
+  /* La lista de canciones se estira hasta el ras inferior de la imagen */
+  .body:has([data-fill]) {
+    display: flex;
+    flex: 1;
+  }
+  .projection {
+    order: 0;
+    height: 100%;
+  }
+}

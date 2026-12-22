@@ -58,6 +58,19 @@
   object-fit: cover;
 }
 
+.trackNumber {
+  position: absolute;
+  inset: 31%;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--primary);
+  color: var(--primary-foreground);
+  font-size: 0.875rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
 .records .frames::before,
 .records .frames::after {
   opacity: 0;

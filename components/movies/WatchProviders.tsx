@@ -1,10 +1,12 @@
 import Image from "next/image";
+import { ArrowUpRightIcon } from "@phosphor-icons/react/dist/ssr";
 import {
   getProviderLogoUrl,
   type WatchProvider,
   type WatchProvidersByCountry,
 } from "@/lib/tmdb";
 import { getProviderLink } from "@/lib/watchLinks";
+import { sectionTitleClass } from "@/components/layout/FullSection";
 import { SectionLabel } from "@/components/ui/section-label";
 
 type ProviderEntry = { provider: WatchProvider; note?: string };
@@ -32,9 +34,9 @@ function ProviderList({
         {title}
       </SectionLabel>
 
-      <div className="flex flex-wrap gap-2">
+      <div className="divide-y border-y">
         {sorted.map(({ provider: p, note }) => {
-          const logo = getProviderLogoUrl(p.logo_path);
+          const logo = getProviderLogoUrl(p.logo_path, "w92");
           const href = getProviderLink(p.provider_id, mediaTitle, aggregateLink);
           return (
             <a
@@ -42,7 +44,7 @@ function ProviderList({
               href={href}
               target="_blank"
               rel="noopener noreferrer"
-              className="flex items-center gap-2 border px-2 py-1 text-xs transition-colors hover:border-primary hover:text-primary"
+              className="group flex items-center gap-4 py-3 transition-colors hover:text-primary focus-visible:outline-2 focus-visible:outline-ring"
               title={`Ver en ${p.provider_name}`}
             >
               {logo && (
@@ -50,13 +52,19 @@ function ProviderList({
                   src={logo}
                   // El nombre ya va al lado en texto: el logo es decorativo
                   alt=""
-                  width={20}
-                  height={20}
-                  className="rounded-sm"
+                  width={48}
+                  height={48}
+                  className="rounded-lg"
                 />
               )}
-              <span>{p.provider_name}</span>
-              {note && <span className="text-muted-foreground">· {note}</span>}
+              <span className="min-w-0">
+                <span className="block text-lg font-semibold leading-tight">{p.provider_name}</span>
+                {note && <span className="text-sm text-muted-foreground">{note}</span>}
+              </span>
+              <ArrowUpRightIcon
+                size={20}
+                className="ml-auto shrink-0 text-muted-foreground transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-primary"
+              />
             </a>
           );
         })}
@@ -88,30 +96,27 @@ export function WatchProviders({
   providers: WatchProvidersByCountry | null;
   title: string;
 }) {
-  if (!providers) {
-    return (
-      <p className="text-sm text-muted-foreground">
-        No hay datos de streaming para Perú.
-      </p>
-    );
-  }
-
   const hasAny =
-    (providers.flatrate?.length ?? 0) > 0 ||
-    (providers.rent?.length ?? 0) > 0 ||
-    (providers.buy?.length ?? 0) > 0;
+    (providers?.flatrate?.length ?? 0) > 0 ||
+    (providers?.rent?.length ?? 0) > 0 ||
+    (providers?.buy?.length ?? 0) > 0;
 
-  if (!hasAny) {
+  if (!providers || !hasAny) {
     return (
-      <p className="text-sm text-muted-foreground">
-        No disponible en streaming, alquiler ni compra en Perú (según TMDB).
-      </p>
+      <section className="space-y-4">
+        <h2 className={sectionTitleClass}>Dónde verla</h2>
+        <p className="text-sm text-muted-foreground">
+          {providers
+            ? "No disponible en streaming, alquiler ni compra en Perú (según TMDB)."
+            : "No hay datos de streaming para Perú."}
+        </p>
+      </section>
     );
   }
 
   return (
-    <section className="space-y-4">
-      <h2 className="text-lg font-semibold">Disponible en Perú</h2>
+    <section className="space-y-6">
+      <h2 className={sectionTitleClass}>Dónde verla</h2>
       <ProviderList
         title="Suscripción"
         providers={(providers.flatrate ?? []).map((provider) => ({ provider }))}

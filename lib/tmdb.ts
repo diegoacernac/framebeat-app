@@ -500,6 +500,19 @@ export async function getTrailer(kind: "movie" | "tv", id: number): Promise<Trai
   return versions.length ? { versions } : null;
 }
 
+const MAX_SCENES = 12;
+
+// Imágenes apaisadas sin texto encima, las más votadas primero
+export async function getSceneUrls(kind: "movie" | "tv", id: number): Promise<string[]> {
+  const { backdrops } = await tmdbFetch<{ backdrops: { file_path: string }[] }>(`/${kind}/${id}/images`, {
+    include_image_language: "null",
+  });
+  return backdrops
+    .slice(0, MAX_SCENES)
+    .map((backdrop) => getBackdropUrl(backdrop.file_path))
+    .filter((url) => url !== null);
+}
+
 export async function getPopularTv() {
   const data = await tmdbFetch<TmdbTvSearchResponse>("/tv/popular");
   return data.results;

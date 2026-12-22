@@ -3,8 +3,8 @@
 import { useEffect, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
 
-// Texto largo cortado a unas líneas en móvil con "Leer más"; en web (md+)
-// siempre completo. El botón solo aparece si el texto de verdad se corta.
+// Texto largo cortado a unas líneas con "Leer más". El botón solo aparece si
+// el texto de verdad se corta.
 export function ExpandableText({ text, className }: { text: string; className?: string }) {
   const ref = useRef<HTMLParagraphElement>(null);
   const [expanded, setExpanded] = useState(false);
@@ -22,7 +22,7 @@ export function ExpandableText({ text, className }: { text: string; className?: 
 
   return (
     <div className="space-y-1">
-      <p ref={ref} className={cn(className, !expanded && "line-clamp-4 md:line-clamp-none")}>
+      <p ref={ref} className={cn(className, !expanded && "line-clamp-4 min-[50rem]:line-clamp-3")}>
         {text}
       </p>
       {(clamped || expanded) && (
@@ -30,7 +30,7 @@ export function ExpandableText({ text, className }: { text: string; className?: 
           type="button"
           onClick={() => setExpanded((e) => !e)}
           aria-expanded={expanded}
-          className="text-xs font-medium text-foreground underline-offset-4 hover:text-primary hover:underline md:hidden"
+          className="text-xs font-medium text-foreground underline-offset-4 hover:text-primary hover:underline"
         >
           {expanded ? "Leer menos" : "Leer más"}
         </button>

@@ -17,7 +17,7 @@ export default async function DiscoverPage({
   return (
     // overflow-x-clip: los pósters van de borde a borde (ver PosterSheet)
     <div className="flex flex-1 flex-col overflow-x-clip">
-      <main className="mx-auto w-full max-w-4xl flex-1 space-y-6 p-4 sm:p-8 lg:max-w-6xl">
+      <main className="mx-auto w-full max-w-4xl flex-1 space-y-6 p-4 sm:p-8 lg:max-w-page">
         <h1 className="text-2xl font-semibold">¿Qué vemos?</h1>
         <ExploreSection params={params} userId={user?.id ?? null} />
       </main>

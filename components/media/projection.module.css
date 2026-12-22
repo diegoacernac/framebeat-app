@@ -1,8 +1,10 @@
 .projection {
-  --size: clamp(15rem, 34vw, 38rem);
   --morph: 0.75s cubic-bezier(0.7, 0, 0.2, 1);
+  /* El disco es tan alto como la zona, salvo que no quede sitio para la funda */
+  --disc: min(100cqh, 76cqw);
   position: relative;
-  height: var(--size);
+  height: 100%;
+  container-type: size;
 }
 
 .medium {
@@ -13,8 +15,7 @@
   height: 100%;
   overflow: hidden;
   background: var(--card);
-  box-shadow: 0 1.75rem 4.5rem rgb(0 0 0 / 0.35);
-  transition: width var(--morph), right var(--morph), border-radius var(--morph);
+  transition: top var(--morph), right var(--morph), width var(--morph), height var(--morph), border-radius var(--morph);
 }
 .surface {
   position: absolute;
@@ -49,10 +50,10 @@
 
 .sleeve {
   position: absolute;
-  top: 0;
+  top: calc((100cqh - var(--disc)) / 2);
   left: 0;
-  height: 100%;
-  aspect-ratio: 1;
+  width: var(--disc);
+  height: var(--disc);
   overflow: hidden;
   background: var(--card);
   opacity: 0;
@@ -61,8 +62,9 @@
 }
 
 .record .medium {
-  right: 6%;
-  width: var(--size);
+  top: calc((100cqh - var(--disc)) / 2);
+  width: var(--disc);
+  height: var(--disc);
   border-radius: 50%;
 }
 .record :is(.grooves, .label) {
@@ -79,12 +81,14 @@
   }
 }
 
-@media (max-width: 49.99rem) {
-  .projection {
-    --size: 58vw;
-  }
-  /* El título queda justo debajo: la sombra lo oscurecería */
+/* En móvil la imagen va de borde a borde y el título justo debajo: sin
+   esquinas ni sombra */
+@media (min-width: 50rem) {
   .medium {
-    box-shadow: none;
+    border-radius: 1.25rem;
+    box-shadow: 0 1.75rem 4.5rem rgb(0 0 0 / 0.35);
+  }
+  .sleeve {
+    border-radius: 0.5rem;
   }
 }

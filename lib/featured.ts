@@ -1,4 +1,4 @@
-import { and, desc, eq, inArray } from "drizzle-orm";
+import { and, eq, inArray } from "drizzle-orm";
 import { db } from "@/lib/db";
 import { listItems, listMembers, mediaItems, sharedLists } from "@/lib/db/schema";
 import type { DiscoverKind } from "@/lib/discover";
@@ -12,6 +12,7 @@ export type FeaturedTitle = {
   title: string;
   year: string;
   rating: number;
+  overview: string;
   posterUrl: string;
   backdropUrl: string;
   tint: PosterTint | null;
@@ -24,6 +25,7 @@ type TitleSource = {
   title: string;
   date: string | undefined;
   vote_average: number;
+  overview: string;
   poster_path: string | null;
   backdrop_path?: string | null;
 };
@@ -46,6 +48,7 @@ async function toFeaturedTitle(
     title: source.title,
     year: source.date?.slice(0, 4) ?? "",
     rating: source.vote_average,
+    overview: source.overview,
     posterUrl,
     backdropUrl,
     tint: await getPosterTint(posterUrl),
@@ -62,9 +65,19 @@ async function getTitleSource(kind: DiscoverKind, id: number): Promise<TitleSour
   return { ...tv, title: tv.name, date: tv.first_air_date };
 }
 
+// Fisher-Yates: todos los órdenes tienen la misma probabilidad
+function shuffle<T>(items: T[]): T[] {
+  const shuffled = [...items];
+  for (let i = shuffled.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+  }
+  return shuffled;
+}
+
 type SeenByKind = Record<DiscoverKind, Set<string>>;
 
-// Lo que está en tus listas y aún no viste, lo último que se añadió primero
+// Lo que está en tus listas y aún no viste, al azar
 async function getPendingTitles(userId: string, seen: SeenByKind) {
   const rows = await db
     .select({ kind: mediaItems.type, externalId: mediaItems.externalId, listTitle: sharedLists.title })
@@ -79,8 +92,7 @@ async function getPendingTitles(userId: string, seen: SeenByKind) {
         eq(listMembers.status, "accepted")
       )
     )
-    .where(inArray(mediaItems.type, ["movie", "tv"]))
-    .orderBy(desc(listItems.createdAt));
+    .where(inArray(mediaItems.type, ["movie", "tv"]));
 
   // Un título puede estar en varias listas: cuenta una vez
   const pending = new Map<string, { kind: DiscoverKind; externalId: string; listTitle: string }>();
@@ -91,7 +103,7 @@ async function getPendingTitles(userId: string, seen: SeenByKind) {
   }
 
   const titles = await Promise.all(
-    [...pending.values()].slice(0, FEATURED_COUNT).map(({ kind, externalId, listTitle }) =>
+    shuffle([...pending.values()]).slice(0, FEATURED_COUNT).map(({ kind, externalId, listTitle }) =>
       getTitleSource(kind, Number(externalId))
         .then((source) => toFeaturedTitle(kind, source, listTitle))
         .catch(() => null)
@@ -100,7 +112,8 @@ async function getPendingTitles(userId: string, seen: SeenByKind) {
   return titles.filter((title) => title !== null);
 }
 
-// Portada de Inicio: tus pendientes y, si son pocos, populares que no has visto
+// Portada de Inicio: tus pendientes y, si son pocos, populares que no has
+// visto. Se sortean en cada carga para que no abra siempre con la misma.
 export async function getFeaturedTitles(userId: string): Promise<FeaturedTitle[]> {
   const [seenMovies, seenSeries, popular] = await Promise.all([
     getSeenIds([userId], "movie"),
@@ -110,10 +123,10 @@ export async function getFeaturedTitles(userId: string): Promise<FeaturedTitle[]
   const pending = await getPendingTitles(userId, { movie: seenMovies, tv: seenSeries });
 
   const pendingMovieIds = new Set(pending.filter((t) => t.kind === "movie").map((t) => t.id));
-  const fillers = popular
+  const unseenPopular = popular
     .filter((m) => m.backdrop_path && m.poster_path)
-    .filter((m) => !seenMovies.has(String(m.id)) && !pendingMovieIds.has(m.id))
-    .slice(0, FEATURED_COUNT - pending.length);
+    .filter((m) => !seenMovies.has(String(m.id)) && !pendingMovieIds.has(m.id));
+  const fillers = shuffle(unseenPopular).slice(0, FEATURED_COUNT - pending.length);
   const popularTitles = await Promise.all(
     fillers.map((movie) => toFeaturedTitle("movie", { ...movie, date: movie.release_date }, null))
   );

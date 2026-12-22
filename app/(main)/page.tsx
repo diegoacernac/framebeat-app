@@ -39,7 +39,7 @@ export default async function HomePage({
       // overflow-x-clip: los pósters van de borde a borde (ver PosterSheet)
       <div className="flex flex-1 flex-col overflow-x-clip">
         <FeaturedStage userId={user.id} />
-        <main className="mx-auto w-full max-w-4xl flex-1 space-y-6 p-4 sm:p-8 lg:max-w-6xl">
+        <main className="reveal-on-enter mx-auto w-full max-w-4xl flex-1 space-y-6 p-4 sm:p-8 lg:max-w-page">
           <h2 className="text-2xl font-semibold">¿Qué vemos?</h2>
           <ExploreSection params={params} userId={user.id} />
         </main>
@@ -89,7 +89,7 @@ export default async function HomePage({
         </div>
       </section>
 
-      <section className="mx-auto grid max-w-4xl gap-10 px-4 pb-20 sm:px-8 md:grid-cols-[minmax(0,1fr)_320px] md:items-center lg:max-w-6xl">
+      <section className="mx-auto grid max-w-4xl gap-10 px-4 pb-20 sm:px-8 md:grid-cols-[minmax(0,1fr)_320px] md:items-center lg:max-w-page">
         <ul className="grid gap-3 sm:grid-cols-3 md:grid-cols-1">
           {features.map((f) => (
             <li key={f.title} className="space-y-1.5 border bg-card p-4">

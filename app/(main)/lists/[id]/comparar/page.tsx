@@ -42,7 +42,7 @@ export default async function CompareListPage({ params }: { params: Promise<{ id
   if (!list || !members.some((m) => m.userId === user.id)) notFound();
 
   return (
-    <main className="mx-auto w-full max-w-4xl flex-1 space-y-8 p-4 sm:p-8 lg:max-w-6xl animate-in fade-in duration-300">
+    <main className="mx-auto w-full max-w-4xl flex-1 space-y-8 p-4 sm:p-8 lg:max-w-page animate-in fade-in duration-300">
       <div className="space-y-2">
         <Link href={`/lists/${listId}`} className="text-xs text-muted-foreground hover:underline">
           ← {list.title}

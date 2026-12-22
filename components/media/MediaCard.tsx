@@ -57,8 +57,8 @@ export function MediaCard({
             // el primer pintado
             fetchPriority={eager && index < 2 ? "high" : "auto"}
             className="object-cover transition-transform duration-300 group-hover:scale-105"
-            // 2 columnas en móvil, 3 en sm, 4 en md, 5 desde lg (max-w-6xl)
-            sizes="(min-width: 1024px) 220px, (min-width: 768px) 25vw, (min-width: 640px) 33vw, 50vw"
+            // 2 columnas en móvil, 3 en sm, 4 en md, 5 desde lg (max-w-page)
+            sizes="(min-width: 1024px) 270px, (min-width: 768px) 25vw, (min-width: 640px) 33vw, 50vw"
           />
           </>
         ) : (

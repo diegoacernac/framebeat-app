@@ -1,23 +1,25 @@
 import Link from "next/link";
-import { CastRow } from "@/components/media/CastRow";
+import { CastSheet } from "@/components/media/CastSheet";
 import { DetailHero } from "@/components/media/DetailHero";
+import { synopsisClass } from "@/components/media/Stage";
+import { WatchAndRate } from "@/components/media/WatchAndRate";
 import { TrailerButton } from "@/components/media/TrailerButton";
 import { ExpandableText } from "@/components/ui/expandable-text";
 import { RateShortcut } from "@/components/ratings/RateShortcut";
 import { eq, and } from "drizzle-orm";
 import { ratingVisibleTo } from "@/lib/visibility";
 import { notFound } from "next/navigation";
-import { getMovie, getPosterUrl, getBackdropUrl, getMovieWatchProviders, getMovieCredits, getTrailer } from "@/lib/tmdb";
+import { getMovie, getPosterUrl, getBackdropUrl, getMovieWatchProviders, getMovieCredits, getSceneUrls, getTrailer } from "@/lib/tmdb";
 import { db } from "@/lib/db";
 import { mediaItems, ratings, profiles } from "@/lib/db/schema";
 import { createClient } from "@/lib/supabase/server";
 import { RatingForm } from "@/components/ratings/RatingForm";
-import { ReviewList } from "@/components/ratings/ReviewList";
+import { RatingTicket, TICKET_STAR_SIZE } from "@/components/ratings/RatingTicket";
+import { ReviewSection } from "@/components/ratings/ReviewSection";
 import { WatchProviders } from "../../../../components/movies/WatchProviders";
 import { AddToListButton } from "@/components/lists/AddToListButton";
 import { getUserListsWithMedia } from "@/lib/lists";
 import { getPersonDiscoverHref } from "@/lib/discover";
-import { SectionLabel } from "@/components/ui/section-label";
 import { StageTitle } from "@/components/ui/stage-title";
 import { PageTint } from "@/components/layout/PageTint";
 import { getPosterTint } from "@/lib/poster-tint";
@@ -38,11 +40,12 @@ export default async function MoviePage({
   const tmdbId = Number(id);
   if (Number.isNaN(tmdbId)) notFound();
 
-  const [movie, watchProviders, credits, trailer] = await Promise.all([
+  const [movie, watchProviders, credits, trailer, sceneUrls] = await Promise.all([
     getMovie(tmdbId).catch(() => null),
     getMovieWatchProviders(tmdbId).catch(() => null),
     getMovieCredits(tmdbId).catch(() => ({ cast: [], directors: [] })),
     getTrailer("movie", tmdbId).catch(() => null),
+    getSceneUrls("movie", tmdbId).catch(() => []),
   ]);
   if (!movie) notFound();
   const topCast = credits.cast.slice(0, 12);
@@ -112,6 +115,7 @@ export default async function MoviePage({
         title={movie.title}
         soundtrackSource={{ kind: "movie", id: tmdbId }}
         backdropUrl={backdropUrl}
+        sceneUrls={sceneUrls}
         posterUrl={posterUrl}
         head={
           <>
@@ -160,7 +164,7 @@ export default async function MoviePage({
         {movie.overview && (
           <ExpandableText
             text={movie.overview}
-            className="max-w-[68ch] font-sans text-[15px] leading-relaxed text-foreground/75"
+            className={synopsisClass}
           />
         )}
 
@@ -185,60 +189,39 @@ export default async function MoviePage({
         )}
       </DetailHero>
 
-      <main className="mx-auto w-full max-w-4xl flex-1 px-4 pb-8 sm:px-8 lg:max-w-6xl">
-        <section className="mt-8">
-          <WatchProviders providers={watchProviders} title={movie.title} />
-        </section>
-
-        {/* Calificar va antes del reparto: es lo principal que se hace aquí */}
-        {user ? (
-          <section id="calificar" className="mt-10 scroll-mt-24 space-y-4">
-            <h2 className="text-xl font-semibold">Tu calificación</h2>
-            <RatingForm
-              mediaType="movie"
-              externalId={String(tmdbId)}
-              title={movie.title}
+      <main className="flex-1">
+        <WatchAndRate
+          id="calificar"
+          providers={<WatchProviders providers={watchProviders} title={movie.title} />}
+          ticket={
+            <RatingTicket
+              heading="Tu calificación"
+              detail={[movie.title, year].filter(Boolean).join(", ")}
               posterUrl={posterUrl}
-              metadata={{
-                overview: movie.overview,
-                year,
-                genres: movie.genres,
-              }}
-              initialStars={userRating?.stars ?? 0}
-              initialReview={userRating?.review}
-              ratingId={userRating?.id}
-            />
-          </section>
-        ) : (
-          <p className="mt-10 text-sm text-muted-foreground">
-            <Link href="/login" className="underline">
-              Inicia sesión
-            </Link>{" "}
-            para calificar.
-          </p>
-        )}
-
-        {topCast.length > 0 && (
-          <section className="mt-8">
-            <SectionLabel as="h2" className="mb-4">
-              Reparto
-            </SectionLabel>
-            <CastRow cast={topCast} />
-          </section>
-        )}
-
-        {/* Sin sesión no hay reseñas que mostrar: son privadas */}
-        {user && (
-          <section className="mt-10 space-y-4">
-            <div className="space-y-1">
-              <h2 className="text-xl font-semibold">Reseñas</h2>
-              <p className="text-xs text-muted-foreground">
-                Solo ves tus reseñas y las de quienes comparten contigo una lista con este título.
-              </p>
-            </div>
-            <ReviewList reviews={allReviews} />
-          </section>
-        )}
+            >
+              {user && (
+                <RatingForm
+                  mediaType="movie"
+                  externalId={String(tmdbId)}
+                  title={movie.title}
+                  posterUrl={posterUrl}
+                  metadata={{
+                    overview: movie.overview,
+                    year,
+                    genres: movie.genres,
+                  }}
+                  initialStars={userRating?.stars ?? 0}
+                  initialReview={userRating?.review}
+                  ratingId={userRating?.id}
+                  starSize={TICKET_STAR_SIZE}
+                />
+              )}
+            </RatingTicket>
+          }
+          // Sin sesión no hay reseñas que mostrar: son privadas
+          reviews={user && <ReviewSection reviews={allReviews} />}
+        />
+        <CastSheet cast={topCast} />
       </main>
     </>
   );

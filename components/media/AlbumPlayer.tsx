@@ -6,7 +6,7 @@ import { StageTitle } from "@/components/ui/stage-title";
 import { usePreviewPlayer } from "@/hooks/usePreviewPlayer";
 import type { AlbumDetail } from "@/lib/apple-music";
 import { Projection } from "./Projection";
-import { stageCopyClass, stageGridClass, stageProjectionClass } from "./stage-layout";
+import { Stage } from "./Stage";
 import { TrackList } from "./TrackList";
 
 // "Interstellar (Original Motion Picture Soundtrack) [Expanded Edition]" →
@@ -27,26 +27,30 @@ export function AlbumPlayer({ album, actions }: { album: AlbumDetail; actions: R
 
   return (
     <>
-      <section className={stageGridClass}>
-        <div className={`${stageCopyClass} self-center`}>
-          <div className="space-y-3">
+      <Stage
+        head={
+          <>
             <StageTitle title={title} />
-            {edition && <p className="text-sm text-muted-foreground">{edition}</p>}
+            {edition && <p className="pt-1 text-sm text-muted-foreground">{edition}</p>}
             <p className="text-lg">{album.artist}</p>
             <p className="text-sm text-muted-foreground">
               {album.year}, {album.trackCount} {album.trackCount === 1 ? "canción" : "canciones"}
             </p>
-          </div>
-          <button
-            type="button"
-            onClick={() => (isPlaying ? stop() : play(album.tracks))}
-            className="flex h-11 items-center gap-2.5 rounded-full bg-foreground pl-4 pr-5 text-base font-bold text-background focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-          >
-            <ToggleIcon size={18} weight="fill" /> {isPlaying ? "Pausar" : "Escuchar"}
-          </button>
-          <div className="flex flex-wrap items-start gap-2">{actions}</div>
-        </div>
-        <div className={stageProjectionClass}>
+          </>
+        }
+        body={
+          <>
+            <button
+              type="button"
+              onClick={() => (isPlaying ? stop() : play(album.tracks))}
+              className="flex h-11 items-center gap-2.5 self-start rounded-full bg-foreground pl-4 pr-5 text-base font-bold text-background focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+            >
+              <ToggleIcon size={18} weight="fill" /> {isPlaying ? "Pausar" : "Escuchar"}
+            </button>
+            <div className="flex flex-wrap items-start gap-2">{actions}</div>
+          </>
+        }
+        projection={
           <Projection
             title={album.name}
             frameUrl={album.coverUrl}
@@ -54,10 +58,10 @@ export function AlbumPlayer({ album, actions }: { album: AlbumDetail; actions: R
             isRecord
             isSpinning={isPlaying}
           />
-        </div>
-      </section>
+        }
+      />
 
-      <section className="mx-auto w-full max-w-4xl space-y-3 px-4 sm:px-8 lg:max-w-6xl">
+      <section className="mx-auto w-full max-w-4xl space-y-3 px-4 sm:px-8 lg:max-w-page">
         <h2 className="text-xl font-semibold">Canciones</h2>
         <TrackList
           tracks={album.tracks}

@@ -104,7 +104,7 @@ export default async function AlbumPage({
         }
       />
 
-      <main className="mx-auto w-full max-w-4xl flex-1 px-4 pb-8 sm:px-8 lg:max-w-6xl">
+      <main className="mx-auto w-full max-w-4xl flex-1 px-4 pb-8 sm:px-8 lg:max-w-page">
       {user ? (
         <section className="mt-10 space-y-4">
           <h2 className="text-xl font-semibold">Tu calificación</h2>

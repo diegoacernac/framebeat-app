@@ -6,7 +6,7 @@ export default function Loading() {
     <main
       role="status"
       aria-label="Cargando comparación"
-      className="mx-auto w-full max-w-4xl flex-1 space-y-8 p-4 sm:p-8 lg:max-w-6xl"
+      className="mx-auto w-full max-w-4xl flex-1 space-y-8 p-4 sm:p-8 lg:max-w-page"
     >
       <div className="space-y-2">
         <Skeleton className="h-3 w-24" />

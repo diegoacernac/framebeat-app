@@ -44,7 +44,7 @@ export default async function StatsPage() {
 
   if (mine.length === 0) {
     return (
-      <main className="mx-auto w-full max-w-4xl flex-1 space-y-4 p-4 sm:p-8 lg:max-w-6xl">
+      <main className="mx-auto w-full max-w-4xl flex-1 space-y-4 p-4 sm:p-8 lg:max-w-page">
         <h1 className="text-2xl font-semibold">Estadísticas</h1>
         <p className="text-sm text-muted-foreground">
           Aún no has calificado nada.{" "}
@@ -71,7 +71,7 @@ export default async function StatsPage() {
   const favorites = [...mine].sort((a, b) => b.stars - a.stars).slice(0, 6);
 
   return (
-    <main className="mx-auto w-full max-w-4xl flex-1 space-y-8 p-4 sm:p-8 lg:max-w-6xl animate-in fade-in duration-300">
+    <main className="mx-auto w-full max-w-4xl flex-1 space-y-8 p-4 sm:p-8 lg:max-w-page animate-in fade-in duration-300">
       <div className="space-y-1">
         <h1 className="text-2xl font-semibold">Estadísticas</h1>
         <p className="text-sm text-muted-foreground">Tus calificaciones de películas y temporadas.</p>

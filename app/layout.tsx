@@ -4,6 +4,7 @@ import "./globals.css";
 import { cn } from "@/lib/utils";
 import { Footer } from "../components/layout/Footer";
 import { NavigationProgress } from "@/components/layout/NavigationProgress";
+import { ScrollToTop } from "@/components/layout/ScrollToTop";
 
 // Eje wdth: permite estirar o comprimir los títulos según su largo
 const anybody = Anybody({ subsets: ["latin"], axes: ["wdth"], variable: "--font-anybody" });
@@ -40,6 +41,7 @@ export default function RootLayout({
     >
       <body className="min-h-full flex flex-col">
         <NavigationProgress />
+        <ScrollToTop />
         {children}
         <Footer />
       </body>

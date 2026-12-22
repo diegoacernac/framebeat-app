@@ -5,6 +5,7 @@
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
+  --container-page: 88rem;
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --font-sans: var(--font-geist-sans);
@@ -137,9 +138,11 @@
 }
 
 /* Margen lateral de las secciones que van de borde a borde: su contenido queda
-   alineado con los <main> centrados (max-w-4xl, y max-w-6xl desde lg). */
+   alineado con los <main> centrados (max-w-4xl, y max-w-page desde lg). */
 :root {
   --gutter: 1rem;
+  /* Alto del header en web: la portada llena lo que queda de pantalla */
+  --header-height: 4.0625rem;
 }
 @media (min-width: 40rem) {
   :root {
@@ -148,7 +151,7 @@
 }
 @media (min-width: 64rem) {
   :root {
-    --gutter: max(2rem, calc((100vw - 72rem) / 2 + 2rem));
+    --gutter: max(2rem, calc((100vw - 88rem) / 2 + 2rem));
   }
 }
 
@@ -167,6 +170,19 @@
   html {
     @apply font-display;
     overflow-y: scroll;
+  }
+  /* El color de cada página se apaga hacia abajo, como una sala. Fijo a la
+     pantalla: en páginas largas no se estira. */
+  html::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background: linear-gradient(to bottom, transparent 25%, rgb(0 0 0 / 0.55));
+  }
+  html:has([data-wall])::before {
+    content: none;
   }
   input,
   textarea {
@@ -218,5 +234,23 @@ body::before {
 @media (max-width: 47.99rem) {
   body:has([data-bottom-nav]) {
     padding-bottom: calc(4rem + env(safe-area-inset-bottom));
+  }
+}
+
+/* Aparece mientras entra en pantalla. Donde el navegador no lo soporta, la
+   sección simplemente está ahí. */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .reveal-on-enter {
+      animation: reveal-on-enter linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 70%;
+    }
+  }
+}
+@keyframes reveal-on-enter {
+  from {
+    opacity: 0;
+    transform: translateY(5rem) scale(0.94);
   }
 }

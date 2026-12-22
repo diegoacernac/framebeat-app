@@ -17,6 +17,7 @@ type Props = {
   initialStars?: number;
   initialReview?: string | null;
   ratingId?: string;
+  starSize?: number;
 };
 
 export function RatingForm({
@@ -28,6 +29,7 @@ export function RatingForm({
   initialStars = 0,
   initialReview = "",
   ratingId,
+  starSize,
 }: Props) {
   const router = useRouter();
   const [stars, setStars] = useState(initialStars);
@@ -97,7 +99,7 @@ export function RatingForm({
 
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
-      <StarRating value={stars} onChange={setStars} />
+      <StarRating value={stars} onChange={setStars} size={starSize} />
       <Textarea
         placeholder="Escribe tu reseña (opcional)"
         value={review}

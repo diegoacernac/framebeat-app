@@ -7,7 +7,7 @@ export default function Loading() {
     <main
       role="status"
       aria-label="Cargando formulario"
-      className="mx-auto grid w-full max-w-4xl flex-1 gap-10 p-4 pt-8 sm:p-8 sm:pt-12 lg:max-w-6xl lg:grid-cols-[minmax(0,1fr)_380px] lg:gap-14"
+      className="mx-auto grid w-full max-w-4xl flex-1 gap-10 p-4 pt-8 sm:p-8 sm:pt-12 lg:max-w-page lg:grid-cols-[minmax(0,1fr)_380px] lg:gap-14"
     >
       <div className="space-y-6">
         <div className="space-y-3">

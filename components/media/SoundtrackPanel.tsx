@@ -39,21 +39,24 @@ export function SoundtrackPanel({
   }
 
   return (
-    <div className="space-y-3 animate-in fade-in duration-300">
+    <div data-fill className="flex flex-1 flex-col gap-3 animate-in fade-in duration-300">
       <div>
         <Link href={`/albums/${album.id}`} className="font-semibold underline-offset-4 hover:underline">
           {album.name}
         </Link>
         <p className="text-sm text-muted-foreground">{album.artist}</p>
       </div>
-      <div className="max-h-64 overflow-y-auto border-y">
-        <TrackList
-          tracks={album.tracks}
-          playingId={player.playingId}
-          onToggle={(track) =>
-            track.id === player.playingId ? player.stop() : player.play(album.tracks, track.id)
-          }
-        />
+      {/* En web la lista ocupa el alto que sobra, sin agrandar la portada */}
+      <div className="relative border-y max-[49.99rem]:max-h-64 max-[49.99rem]:overflow-y-auto min-[50rem]:min-h-40 min-[50rem]:flex-1">
+        <div className="min-[50rem]:absolute min-[50rem]:inset-0 min-[50rem]:overflow-y-auto">
+          <TrackList
+            tracks={album.tracks}
+            playingId={player.playingId}
+            onToggle={(track) =>
+              track.id === player.playingId ? player.stop() : player.play(album.tracks, track.id)
+            }
+          />
+        </div>
       </div>
       <p className="text-xs text-muted-foreground">
         Fragmentos cortesía de iTunes.{" "}
