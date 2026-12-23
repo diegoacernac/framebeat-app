@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { eq, and } from "drizzle-orm";
 import { ratingVisibleTo } from "@/lib/visibility";
 import { notFound } from "next/navigation";
@@ -19,6 +20,13 @@ import { AddToListButton } from "@/components/lists/AddToListButton";
 import { hasUserAlbum } from "@/lib/user-albums";
 
 const RATE_ID = "calificar";
+
+export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
+  const { id } = await params;
+  const album = await getAlbum(id).catch(() => null);
+  if (!album) notFound();
+  return { title: `${album.name}, ${album.artist}` };
+}
 
 export default async function AlbumPage({
   params,

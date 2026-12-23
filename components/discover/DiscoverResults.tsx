@@ -1,17 +1,14 @@
 "use client";
 
-import { useState, useTransition } from "react";
-import { usePathname, useRouter } from "next/navigation";
-import { ShuffleIcon } from "@phosphor-icons/react/dist/ssr";
+import { useState } from "react";
 import { PosterSheet, PosterTile, PosterTileSkeletons, SHEET_COLUMNS } from "@/components/media/PosterSheet";
 import { Button } from "@/components/ui/button";
-import { Spinner } from "@/components/ui/spinner";
 import { getPosterUrl } from "@/lib/tmdb";
 import type { DiscoverTitle } from "@/lib/rental";
 import { useInfiniteScroll } from "@/hooks/useInfiniteScroll";
 import { useRestorableState } from "@/hooks/useRestorableState";
 import { cn } from "@/lib/utils";
-import { chipClass } from "@/components/ui/chip";
+import { useHideSeen } from "./HideSeenProvider";
 
 type Props = {
   // Identifica esta búsqueda: al volver con "atrás" se recupera su lista
@@ -19,15 +16,11 @@ type Props = {
   initialMovies: DiscoverTitle[];
   startPage: number;
   totalPages: number;
-  totalResults: number;
   // Filtros actuales como query string (sin page/shuffle), para pedir más páginas
   filterQuery: string;
-  shuffled: boolean;
   // IDs TMDB que ya viste (calificaste o marcaste como vista)
   seenIds: string[];
   kind: "movie" | "tv";
-  // Sin filtros: se muestra lo más popular en Perú, con su propio título
-  popular?: boolean;
 };
 
 // Mientras DiscoverFilters está navegando (marca data-pending), los resultados
@@ -41,14 +34,11 @@ export function DiscoverResults({
   initialMovies,
   startPage,
   totalPages,
-  totalResults,
   filterQuery,
-  shuffled,
-  popular = false,
   seenIds,
   kind,
 }: Props) {
-  const noun = kind === "tv" ? ["serie", "series"] : ["película", "películas"];
+  const noun = kind === "tv" ? "series" : "películas";
   const {
     value: { movies, page },
     setValue: setLoaded,
@@ -58,23 +48,10 @@ export function DiscoverResults({
   const [restoredCount] = useState(isRestored ? movies.length : 0);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(false);
-  const { value: hideSeen, setValue: setHideSeen } = useRestorableState("hide-seen", false);
-  const router = useRouter();
-  const pathname = usePathname();
-  const [isShuffling, startShuffle] = useTransition();
-
-  // "Mezclar": misma búsqueda, página al azar (la elige el server según
-  // cuántas hay). r es un valor único para que navegue aunque no cambie nada.
-  function shuffle() {
-    const r = Math.random().toString(36).slice(2, 8);
-    startShuffle(() => {
-      router.push(`${pathname}?${filterQuery}&shuffle=1&r=${r}`, { scroll: false });
-    });
-  }
+  const { hideSeen } = useHideSeen();
 
   const hasMore = page < totalPages;
   const seenSet = new Set(seenIds);
-  const seenCount = movies.filter((m) => seenSet.has(String(m.id))).length;
   const visible = movies
     .map((movie, position) => ({ movie, position }))
     .filter(({ movie }) => !hideSeen || !seenSet.has(String(movie.id)));
@@ -109,53 +86,13 @@ export function DiscoverResults({
   if (movies.length === 0) {
     return (
       <p className={cn("text-sm text-muted-foreground", PENDING_DIM)}>
-        No encontramos {noun[1]} con esos filtros en Perú. Prueba quitando alguno.
+        No encontramos {noun} con esos filtros en Perú. Prueba quitando alguno.
       </p>
     );
   }
 
   return (
-    // data-pending al mezclar: atenúa la lista igual que al cambiar filtros
-    <div className={cn("space-y-6", PENDING_DIM)} data-pending={isShuffling || undefined}>
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="flex items-center gap-3">
-          <p className="text-xs text-muted-foreground">
-            {popular && !shuffled && (
-              <span className="mr-2 font-medium uppercase tracking-[0.12em] text-foreground">
-                Populares ahora en Perú
-              </span>
-            )}
-            {shuffled ? "Selección al azar entre " : ""}
-            {totalResults.toLocaleString("es-PE")}{" "}
-            {totalResults === 1 ? noun[0] : noun[1]}
-            {" · "}mostrando {visible.length}
-          </p>
-          {totalPages > 1 && (
-            <button
-              type="button"
-              onClick={shuffle}
-              disabled={isShuffling}
-              title="Otra tanda al azar con los mismos filtros"
-              className="flex items-center gap-1 border border-foreground/25 px-2.5 py-1 text-xs text-foreground/80 transition-colors hover:border-foreground/70 hover:text-foreground disabled:opacity-50"
-            >
-              {isShuffling ? <Spinner size={12} /> : <ShuffleIcon size={12} />}
-              Mezclar
-            </button>
-          )}
-        </div>
-
-        {seenCount > 0 && (
-          <button
-            type="button"
-            onClick={() => setHideSeen((h) => !h)}
-            aria-pressed={hideSeen}
-            className={chipClass(hideSeen, "sm")}
-          >
-            {hideSeen ? "✓ " : ""}Ocultar las que ya viste ({seenCount})
-          </button>
-        )}
-      </div>
-
+    <div className={cn("space-y-6", PENDING_DIM)}>
       {visible.length === 0 && !hasMore ? (
         <p className="text-sm text-muted-foreground animate-in fade-in duration-300">
           Ya viste todas las de esta búsqueda.
@@ -187,7 +124,7 @@ export function DiscoverResults({
 
       {error && (
         <div className="flex flex-wrap items-center justify-center gap-3">
-          <p className="text-sm text-destructive">No se pudieron cargar más {noun[1]}.</p>
+          <p className="text-sm text-destructive">No se pudieron cargar más {noun}.</p>
           <Button variant="outline" onClick={loadMore}>
             Reintentar
           </Button>

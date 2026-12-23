@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { eq } from "drizzle-orm";
@@ -11,6 +12,8 @@ import { sectionTitleClass } from "@/components/layout/FullSection";
 import { FullRowGrid } from "@/components/lists/FullRowGrid";
 import { SeenItemCard } from "@/components/lists/SeenItemCard";
 import { StageTitle } from "@/components/ui/stage-title";
+
+export const metadata: Metadata = { title: "Comparar gustos" };
 
 // Comparar gustos entre los miembros de UNA lista, solo sobre sus títulos.
 // Es la versión con sentido de las viejas "estadísticas de pareja": aquí

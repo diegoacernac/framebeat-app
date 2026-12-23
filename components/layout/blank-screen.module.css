@@ -1,0 +1,15 @@
+/* Pantalla de cine sin película: solo la luz del proyector */
+.light {
+  height: 100%;
+  background: radial-gradient(ellipse at center in srgb, var(--primary) 5%, var(--secondary) 75%, var(--popover) 110%);
+}
+/* El mismo alto que los cuadros de la tira */
+.emptyFrames {
+  height: 6.75rem;
+}
+
+@media (min-width: 50rem) {
+  .light {
+    border-radius: 1.25rem;
+  }
+}

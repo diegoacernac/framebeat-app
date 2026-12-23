@@ -1,20 +1,23 @@
 import { PosterSheetSkeleton } from "@/components/media/PosterSheet";
 import { Skeleton } from "@/components/ui/skeleton";
+import { cn } from "@/lib/utils";
+import styles from "./explore.module.css";
 
-// Mismo orden que ExploreSection: buscador, Películas/Series + filtros,
-// resumen de lo aplicado, contador y pósters
+// Las mismas medidas que ExploreSection
 export function ExploreSkeleton() {
   return (
-    <div className="space-y-6">
-      <Skeleton className="h-9 w-full" />
-      <div className="space-y-3">
-        <div className="flex items-center gap-3">
-          <Skeleton className="h-9 w-56" />
-          <Skeleton className="ml-auto h-9 w-28" />
+    <div className="space-y-5">
+      <div className={styles.toolbar}>
+        <Skeleton className={cn("h-[clamp(1.75rem,3.2vw,3rem)] w-[8em] text-[clamp(1.75rem,3.2vw,3rem)]", styles.title)} />
+        <Skeleton className={cn("h-12", styles.search)} />
+        <Skeleton className={cn("w-52", styles.kind)} />
+        <div className={styles.strip}>
+          <Skeleton className="h-11 w-28 shrink-0 min-[50rem]:h-10" />
+          <Skeleton className={cn("h-11 w-48 shrink-0", styles.stripKind)} />
+          <Skeleton className="h-11 w-44 shrink-0 min-[50rem]:h-10" />
         </div>
-        <Skeleton className="h-4 w-48" />
+        <Skeleton className={cn("h-11 w-28 min-[50rem]:h-10", styles.shuffle)} />
       </div>
-      <Skeleton className="h-3 w-36" />
       <PosterSheetSkeleton />
     </div>
   );

@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { and, asc, eq, inArray, sql } from "drizzle-orm";
@@ -14,6 +15,8 @@ import { createClient } from "@/lib/supabase/server";
 import { resizeTmdbImage } from "@/lib/tmdb";
 import { Button } from "@/components/ui/button";
 import { SectionLabel } from "@/components/ui/section-label";
+
+export const metadata: Metadata = { title: "Mis listas" };
 
 export default async function ListsPage() {
   const supabase = await createClient();

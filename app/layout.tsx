@@ -15,8 +15,10 @@ const geistSans = Geist({
 });
 
 export const metadata: Metadata = {
-  title: "FrameBeat",
+  title: { default: "FrameBeat", template: "%s · FrameBeat" },
   description: "Califica películas y álbumes",
+  // Al añadirla al inicio del iPhone, el nombre es este y no el de la página
+  appleWebApp: { title: "FrameBeat", capable: false },
 };
 
 // "cover" hace que env(safe-area-inset-*) funcione en iPhone, así la barra

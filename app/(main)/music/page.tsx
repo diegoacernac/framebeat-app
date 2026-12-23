@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { AlbumDiscover } from "@/components/music/AlbumDiscover";
 import { AlbumWall } from "@/components/music/AlbumWall";
 import { MusicStage } from "@/components/music/MusicStage";
@@ -7,6 +8,8 @@ import { createClient } from "@/lib/supabase/server";
 import { getUserAlbums } from "@/lib/user-albums";
 
 const DISCOVER_ID = "descubrir";
+
+export const metadata: Metadata = { title: "Música" };
 
 export default async function MusicPage() {
   const supabase = await createClient();

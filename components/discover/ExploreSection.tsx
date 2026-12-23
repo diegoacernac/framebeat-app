@@ -4,8 +4,8 @@ import { getSeenIds } from "@/lib/seen";
 import { getUserPlatformIds } from "@/lib/user-platforms";
 import { markRentOrBuyOnly } from "@/lib/rental";
 import { MediaSearch } from "@/components/media/MediaSearch";
-import { DiscoverFilters } from "./DiscoverFilters";
 import { DiscoverResults } from "./DiscoverResults";
+import { HideSeenProvider } from "./HideSeenProvider";
 
 type DiscoverFiltersInput = Omit<Parameters<typeof discoverMedia>[0], "page">;
 
@@ -42,13 +42,15 @@ async function discoverTitles(params: ExploreSearchParams) {
   };
 }
 
-// Buscador, filtros y pósters de "¿Qué vemos?". Lo usan Inicio (debajo de la
+// Título, buscador, filtros y pósters de "¿Qué vemos?". Lo usan Inicio (debajo de la
 // portada) y /discover (visitantes y enlaces por director o actor). Debe ir en
 // un contenedor con overflow-x-clip (ver PosterSheet).
 export async function ExploreSection({
+  titleAs,
   params,
   userId,
 }: {
+  titleAs: "h1" | "h2";
   params: ExploreSearchParams;
   userId: string | null;
 }) {
@@ -82,47 +84,46 @@ export async function ExploreSection({
     // group/discover: mientras DiscoverFilters navega (data-pending), los
     // resultados se atenúan vía CSS (ver DiscoverResults)
     <div className="group/discover">
-      <MediaSearch
-        kind={kind}
-        seenIds={seenIds}
-        hasFilters={hasFilters}
-        filters={
-          <DiscoverFilters
-            urlQuery={filterQuery}
-            initialKind={kind}
-            initialAvailable={filters.available}
-            initialProviders={filters.providers}
-            myPlatformIds={myPlatformIds}
-            initialMood={mood}
-            initialAcclaimed={filters.acclaimed}
-            initialDecade={filters.decade}
-            initialRuntime={filters.runtime}
-            initialPeople={people}
-            // Siempre plegados al entrar: primero se ven las películas
-            initialCollapsed
-          />
-        }
-      >
-        {discovered ? (
-          <DiscoverResults
-            key={searchKey}
-            searchKey={searchKey}
-            initialMovies={discovered.movies}
-            startPage={discovered.page}
-            totalPages={discovered.totalPages}
-            totalResults={discovered.totalResults}
-            filterQuery={filterQuery}
-            shuffled={params.shuffle === "1"}
-            seenIds={seenIds}
-            kind={kind}
-            popular={!hasFilters}
-          />
-        ) : (
-          <p className="text-sm text-muted-foreground">
-            No se pudieron cargar resultados. Intenta de nuevo.
-          </p>
-        )}
-      </MediaSearch>
+      <HideSeenProvider>
+        <MediaSearch
+          kind={kind}
+          seenIds={seenIds}
+          hasFilters={hasFilters}
+          filters={{
+            titleAs,
+            initialValues: {
+              kind,
+              available: filters.available,
+              providers: filters.providers,
+              mood,
+              acclaimed: filters.acclaimed,
+              decade: filters.decade,
+              runtime: filters.runtime,
+              people,
+            },
+            urlQuery: filterQuery,
+            myPlatformIds,
+            totalResults: discovered?.totalResults ?? null,
+            canShuffle: (discovered?.totalPages ?? 0) > 1,
+            canHideSeen: seenIds.length > 0,
+          }}
+        >
+          {discovered ? (
+            <DiscoverResults
+              key={searchKey}
+              searchKey={searchKey}
+              initialMovies={discovered.movies}
+              startPage={discovered.page}
+              totalPages={discovered.totalPages}
+              filterQuery={filterQuery}
+              seenIds={seenIds}
+              kind={kind}
+            />
+          ) : (
+            <p className="text-sm text-muted-foreground">No se pudieron cargar resultados. Intenta de nuevo.</p>
+          )}
+        </MediaSearch>
+      </HideSeenProvider>
     </div>
   );
 }

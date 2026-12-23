@@ -57,10 +57,22 @@
 }
 
 .info {
+  --shade-fade: 7rem;
+  position: relative;
   display: flex;
   flex-direction: column;
   gap: 1.25rem;
   padding-inline: var(--gutter);
+}
+/* Sombra atada al texto y no al alto de la escena: así se lee también sobre una
+   escena blanca, y lo que queda por encima conserva su luz. Baja hasta el
+   borde, donde la recorta .room, para no dejar un corte detrás de los pósters. */
+.info::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: calc(-1 * var(--shade-fade)) 0 -100lvh;
+  background: linear-gradient(transparent, rgb(0 0 0 / 0.6) var(--shade-fade));
 }
 .title {
   font-size: clamp(3rem, 8vw, 8rem);

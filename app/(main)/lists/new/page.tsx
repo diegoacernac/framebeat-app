@@ -1,6 +1,9 @@
+import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { createClient } from "../../../../lib/supabase/server";
 import { CreateListForm } from "../../../../components/lists/CreateListForm";
+
+export const metadata: Metadata = { title: "Nueva lista" };
 
 export default async function NewListPage() {
   const supabase = await createClient();

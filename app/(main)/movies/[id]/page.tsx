@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { CastSheet } from "@/components/media/CastSheet";
 import { DetailHero } from "@/components/media/DetailHero";
@@ -30,6 +31,13 @@ function formatRuntime(minutes: number) {
   const h = Math.floor(minutes / 60);
   const m = minutes % 60;
   return h > 0 ? `${h}h ${m}m` : `${m}m`;
+}
+
+export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
+  const { id } = await params;
+  const movie = await getMovie(Number(id)).catch(() => null);
+  if (!movie) notFound();
+  return { title: movie.title };
 }
 
 export default async function MoviePage({

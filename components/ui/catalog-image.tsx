@@ -23,6 +23,7 @@ export function CatalogImage({ src, alt, className, style, ...props }: Props) {
     () => false
   );
   const [isFadingIn, setIsFadingIn] = useState(false);
+  const [usesOriginal, setUsesOriginal] = useState(false);
 
   function reveal() {
     if (!wasLoaded) setIsFadingIn(true);
@@ -34,12 +35,14 @@ export function CatalogImage({ src, alt, className, style, ...props }: Props) {
       src={src}
       alt={alt}
       loader={catalogImageLoader}
+      unoptimized={usesOriginal}
       onLoad={() => {
         reveal();
         loadedImages.add(imageKey);
       }}
-      // Si falla, al menos se lee el texto alternativo
-      onError={reveal}
+      // Si falla el tamaño pedido queda la original; si también falla, al menos
+      // se lee el texto alternativo
+      onError={() => (usesOriginal ? reveal() : setUsesOriginal(true))}
       // La duración va suelta: duration-* cambiaría también la del hover
       className={cn(isFadingIn && "animate-in fade-in [animation-duration:400ms]", className)}
       style={isFadingIn || wasLoaded ? style : { ...style, opacity: 0 }}

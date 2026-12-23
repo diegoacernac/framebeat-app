@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { and, asc, eq, inArray } from "drizzle-orm";
@@ -9,9 +10,7 @@ import {
   mediaItems,
   profiles,
   ratings,
-  sharedLists,
 } from "@/lib/db/schema";
-import { createClient } from "../../../../lib/supabase/server";
 import { InviteMemberForm } from "@/components/lists/InviteMemberForm";
 import { AddTile } from "@/components/lists/AddTile";
 import { FullRowGrid } from "@/components/lists/FullRowGrid";
@@ -24,6 +23,7 @@ import { PlusIcon, ScalesIcon, UserPlusIcon } from "@phosphor-icons/react/dist/s
 import { ListStage } from "@/components/lists/ListStage";
 import { SeenProgress } from "@/components/lists/SeenProgress";
 import { FullSection, sectionTitleClass } from "@/components/layout/FullSection";
+import { getListForViewer } from "@/lib/list-access";
 import { getListScenes, type ListTitle } from "@/lib/list-scenes";
 import { resizeTmdbImage } from "@/lib/tmdb";
 import { cn } from "@/lib/utils";
@@ -43,32 +43,25 @@ function getWallRowSize(count: number) {
   return count <= 6 ? 3 : 4;
 }
 
+export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
+  const { id } = await params;
+  const { user, access } = await getListForViewer(id);
+  if (!user) redirect("/login");
+  if (!access) notFound();
+  return { title: access.list.title };
+}
+
 export default async function ListDetailPage({
   params,
 }: {
   params: Promise<{ id: string }>;
 }) {
   const { id: listId } = await params;
-  const supabase = await createClient();
-  const {
-    data: { user }
-  } = await supabase.auth.getUser();
+  const { user, access } = await getListForViewer(listId);
   if (!user) redirect("/login");
-
   // Con la invitación pendiente todavía no se ve la lista
-  const membership = await db.query.listMembers.findFirst({
-    where: and(
-      eq(listMembers.listId, listId),
-      eq(listMembers.userId, user.id),
-      eq(listMembers.status, "accepted")
-    ),
-  });
-  if (!membership) notFound();
-
-  const list = await db.query.sharedLists.findFirst({
-    where: eq(sharedLists.id, listId),
-  });
-  if (!list) notFound();
+  if (!access) notFound();
+  const { list, role } = access;
 
   const members = await db
     .select({
@@ -311,7 +304,7 @@ export default async function ListDetailPage({
             ))}
           </ul>
           <InviteMemberForm listId={listId} />
-          {membership.role === "owner" && <DeleteListButton listId={listId} title={list.title} />}
+          {role === "owner" && <DeleteListButton listId={listId} title={list.title} />}
         </div>
       </section>
     </main>

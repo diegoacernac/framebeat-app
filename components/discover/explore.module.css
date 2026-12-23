@@ -1,0 +1,107 @@
+/* Móvil: título y Mezclar, buscador, y la tira de filtros de borde a borde.
+   Web: título, buscador y tipo en una fila; tira y Mezclar en la otra. */
+.toolbar {
+  display: grid;
+  /* La primera fila mide lo mismo aunque no haya qué mezclar */
+  grid-template: "title shuffle" minmax(2.75rem, auto) "search search" auto "strip strip" auto / minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.875rem 1rem;
+}
+.title {
+  grid-area: title;
+}
+.search {
+  grid-area: search;
+}
+.kind {
+  grid-area: kind;
+  display: none;
+}
+.shuffle {
+  grid-area: shuffle;
+  justify-self: end;
+}
+.strip {
+  grid-area: strip;
+  display: flex;
+  gap: 0.5rem;
+  margin-inline: calc(-1 * var(--gutter));
+  padding-inline: var(--gutter);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+@media (min-width: 50rem) {
+  .toolbar {
+    grid-template: "title search kind" auto "strip strip shuffle" auto / auto minmax(0, 1fr) auto;
+    gap: 1.25rem 2rem;
+  }
+  .kind {
+    display: inline-flex;
+    height: 3rem;
+  }
+  .stripKind {
+    display: none;
+  }
+  .strip {
+    margin-inline: 0;
+    padding-inline: 0;
+  }
+}
+
+/* Panel de filtros: hoja desde abajo en móvil, lateral en web */
+.panel {
+  position: fixed;
+  inset: auto 0 0;
+  width: 100%;
+  max-width: none;
+  height: calc(100dvh - 5rem);
+  max-height: none;
+  margin: 0;
+  background: var(--popover);
+  color: var(--foreground);
+  overflow: hidden;
+}
+.panel::backdrop {
+  background: rgb(0 0 0 / 0.6);
+}
+.panel[open] {
+  display: flex;
+  flex-direction: column;
+}
+:global(html):has(.panel[open]) {
+  overflow: hidden;
+  scrollbar-gutter: stable;
+}
+
+@media (min-width: 50rem) {
+  .panel {
+    inset: 0 0 0 auto;
+    width: 28rem;
+    height: 100dvh;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .panel[open] {
+    animation: enter 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .panel[open]::backdrop {
+    animation: fade 0.3s;
+  }
+}
+@keyframes enter {
+  from {
+    translate: var(--from, 0 100%);
+  }
+}
+@media (min-width: 50rem) {
+  .panel {
+    --from: 100% 0;
+  }
+}
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}

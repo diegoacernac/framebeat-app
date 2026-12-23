@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { CastSheet } from "@/components/media/CastSheet";
 import { DetailHero } from "@/components/media/DetailHero";
 import { synopsisClass } from "@/components/media/Stage";
@@ -30,6 +31,13 @@ import { getUserPlatformIds } from "@/lib/user-platforms";
 import { StageTitle } from "@/components/ui/stage-title";
 import { PageTint } from "@/components/layout/PageTint";
 import { getPosterTint } from "@/lib/poster-tint";
+
+export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
+  const { id } = await params;
+  const tv = await getTv(Number(id)).catch(() => null);
+  if (!tv) notFound();
+  return { title: tv.name };
+}
 
 export default async function SeriesPage({
   params,

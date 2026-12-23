@@ -2,7 +2,8 @@
 
 import type { ReactNode } from "react";
 import { BuildingsIcon } from "@phosphor-icons/react/dist/ssr";
-import { Input } from "@/components/ui/input";
+import { DiscoverFilters, type DiscoverFiltersProps } from "@/components/discover/DiscoverFilters";
+import { SearchField } from "@/components/ui/search-field";
 import { SectionLabel } from "@/components/ui/section-label";
 import { useDebouncedFetch } from "@/hooks/useDebouncedFetch";
 import { useRestorableState } from "@/hooks/useRestorableState";
@@ -25,7 +26,7 @@ type Props = {
   seenIds: string[];
   // Hay filtros aplicados: TMDB no los combina con la búsqueda por título
   hasFilters: boolean;
-  filters: ReactNode;
+  filters: DiscoverFiltersProps;
   // Lo que se explora mientras no se busca nada
   children: ReactNode;
 };
@@ -65,16 +66,19 @@ export function MediaSearch({ kind, seenIds, hasFilters, filters, children }: Pr
   );
 
   return (
-    <div className="space-y-6">
-      <Input
-        type="search"
-        aria-label="Buscar por título"
-        placeholder={kind === "tv" ? "Buscar series..." : "Buscar películas..."}
-        value={query}
-        onChange={(e) => setQuery(e.target.value)}
+    <div className="space-y-5">
+      <DiscoverFilters
+        {...filters}
+        isSearching={trimmed !== ""}
+        search={
+          <SearchField
+            label="Buscar por título"
+            placeholder={kind === "tv" ? "Buscar una serie" : "Buscar una película"}
+            value={query}
+            onChange={setQuery}
+          />
+        }
       />
-
-      {filters}
 
       {!trimmed && children}
 

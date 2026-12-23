@@ -39,9 +39,8 @@ export default async function HomePage({
       // overflow-x-clip: los pósters van de borde a borde (ver PosterSheet)
       <div className="flex flex-1 flex-col overflow-x-clip">
         <FeaturedStage userId={user.id} />
-        <main className="mx-auto w-full max-w-4xl flex-1 space-y-6 p-4 sm:p-8 lg:max-w-page">
-          <h2 className="text-2xl font-semibold">¿Qué vemos?</h2>
-          <ExploreSection params={params} userId={user.id} />
+        <main className="mx-auto w-full max-w-4xl flex-1 px-4 py-6 sm:p-8 lg:max-w-page">
+          <ExploreSection titleAs="h2" params={params} userId={user.id} />
         </main>
       </div>
     );

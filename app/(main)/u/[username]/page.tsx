@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { eq } from "drizzle-orm";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -14,6 +15,12 @@ import { getProfileRatings, getProfileScenes } from "@/lib/profile-ratings";
 import { createClient } from "@/lib/supabase/server";
 import { getPlatformOptions, getUserPlatformIds } from "@/lib/user-platforms";
 import { sharesAnyList } from "@/lib/visibility";
+
+// Sale de la dirección y no de la base: no delata si ese perfil existe
+export async function generateMetadata({ params }: { params: Promise<{ username: string }> }): Promise<Metadata> {
+  const { username } = await params;
+  return { title: `@${username.toLowerCase()}` };
+}
 
 export default async function ProfilePage({
   params,

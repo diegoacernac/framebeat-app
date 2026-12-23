@@ -1,9 +1,12 @@
+import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { eq } from "drizzle-orm";
 import { db } from "@/lib/db";
 import { profiles } from "@/lib/db/schema";
 import { createClient } from "@/lib/supabase/server";
 import { UsernameForm } from "./username-form";
+
+export const metadata: Metadata = { title: "Elige tu usuario" };
 
 export default async function UsernameOnboardingPage() {
   const supabase = await createClient();

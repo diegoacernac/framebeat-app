@@ -40,8 +40,39 @@ export const MOODS: {
   { id: "psicologica", label: "Psicológicas",  movie: { genres: ["53", "18"],   match: "all" }, tv: { genres: ["9648", "18"], match: "all" } },
 ];
 
+export type DiscoverFilterValues = {
+  kind: DiscoverKind;
+  // Solo lo que se puede ver en Perú
+  available: boolean;
+  providers: number[];
+  mood: string;
+  acclaimed: boolean;
+  decade: string;
+  runtime: string;
+  people: Person[];
+};
+
+// Los filtros como query string: lo inverso de parseDiscoverParams
+export function buildDiscoverQuery(values: DiscoverFilterValues) {
+  const isTv = values.kind === "tv";
+  const params = new URLSearchParams();
+  if (isTv) params.set("type", "tv");
+  if (!values.available) params.set("avail", "0");
+  if (values.providers.length > 0) params.set("providers", values.providers.join(","));
+  if (values.mood) params.set("mood", values.mood);
+  if (values.acclaimed) params.set("acclaimed", "1");
+  if (values.decade) params.set("decade", values.decade);
+  // Duración y personas solo aplican a películas
+  if (!isTv && values.runtime) params.set("runtime", values.runtime);
+  if (!isTv && values.people.length > 0) {
+    // El nombre va en la URL para poder mostrarlo al recargar
+    params.set("people", values.people.map((p) => `${p.id}:${p.name}:${p.department}`).join(","));
+  }
+  return params.toString();
+}
+
 // Link a "¿Qué vemos?" filtrado por una persona. Mismo formato que arma
-// DiscoverFilters en la URL: "id:nombre:departamento"
+// buildDiscoverQuery: "id:nombre:departamento"
 export function getPersonDiscoverHref(
   id: number,
   name: string,

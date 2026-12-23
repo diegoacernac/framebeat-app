@@ -1,6 +1,8 @@
 "use client";
 
 import { useState, useEffect, useRef } from "react";
+import { XIcon } from "@phosphor-icons/react/dist/ssr";
+import { chipClass } from "../ui/chip";
 import { Input } from "../ui/input";
 import { useDebouncedFetch } from "@/hooks/useDebouncedFetch";
 
@@ -60,20 +62,16 @@ export function PeopleSearch({ selected, onChange }: Props) {
       {selected.length > 0 && (
         <div className="flex flex-wrap gap-1.5">
           {selected.map((p) => (
-            <span
+            <button
               key={p.id}
-              className="flex items-center gap-1 border border-primary bg-primary px-2.5 py-1 text-sm font-medium text-primary-foreground"
+              type="button"
+              onClick={() => remove(p.id)}
+              aria-label={`Quitar ${p.name}`}
+              className={chipClass(true, "lg")}
             >
               {p.name}
-              <button
-                type="button"
-                onClick={() => remove(p.id)}
-                aria-label={`Quitar ${p.name}`}
-                className="ml-0.5 opacity-70 hover:opacity-100"
-              >
-                ×
-              </button>
-            </span>
+              <XIcon size={14} />
+            </button>
           ))}
         </div>
       )}
