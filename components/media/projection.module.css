@@ -29,6 +29,12 @@
 .sleeve img {
   object-fit: cover;
 }
+/* La miniatura mientras llega la imagen grande. Ampliada para que el borde
+   difuminado quede fuera del cuadro. */
+.preview {
+  filter: blur(10px);
+  scale: 1.06;
+}
 
 .grooves,
 .label {

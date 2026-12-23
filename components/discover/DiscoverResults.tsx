@@ -1,12 +1,11 @@
 "use client";
 
-import { Fragment, useState, useTransition } from "react";
+import { useState, useTransition } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { ShuffleIcon } from "@phosphor-icons/react/dist/ssr";
 import { PosterSheet, PosterTile, PosterTileSkeletons, SHEET_COLUMNS } from "@/components/media/PosterSheet";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
-import { RevealOnScroll } from "@/components/ui/reveal-on-scroll";
 import { getPosterUrl } from "@/lib/tmdb";
 import type { DiscoverTitle } from "@/lib/rental";
 import { useInfiniteScroll } from "@/hooks/useInfiniteScroll";
@@ -36,9 +35,6 @@ type Props = {
 // group/discover y aquí preguntamos si "tiene" algo con data-pending.
 const PENDING_DIM =
   "transition-opacity duration-200 group-has-[[data-pending]]/discover:pointer-events-none group-has-[[data-pending]]/discover:opacity-40";
-
-// Escalona la aparición de una fila
-const REVEAL_STAGGER_MS = 60;
 
 export function DiscoverResults({
   searchKey,
@@ -168,9 +164,11 @@ export function DiscoverResults({
         <PosterSheet>
           {visible.map(({ movie, position }, i) => {
             const isFirstBatch = position < initialMovies.length;
-            const tile = (
+            return (
               <PosterTile
-                index={isFirstBatch ? i : 0}
+                key={movie.id}
+                index={i}
+                // Las siguientes tandas cargan fuera de la vista
                 animated={isFirstBatch && position >= restoredCount}
                 href={`${kind === "tv" ? "/series" : "/movies"}/${movie.id}`}
                 title={movie.title}
@@ -181,18 +179,6 @@ export function DiscoverResults({
                 overview={movie.overview}
                 rentOrBuyOnly={movie.rentOrBuyOnly}
               />
-            );
-            return isFirstBatch || position < restoredCount ? (
-              <Fragment key={movie.id}>{tile}</Fragment>
-            ) : (
-              <RevealOnScroll
-                key={movie.id}
-                delayMs={(i % SHEET_COLUMNS) * REVEAL_STAGGER_MS}
-                // El póster crece al pasar el mouse: sin esto lo tapa el vecino
-                className="hover:z-10 focus-within:z-10"
-              >
-                {tile}
-              </RevealOnScroll>
             );
           })}
           {loading && <PosterTileSkeletons count={loadingTiles} />}

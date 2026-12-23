@@ -16,6 +16,9 @@ const nextConfig: NextConfig = {
   images: {
     // AVIF primero (más liviano), WebP para navegadores sin soporte
     formats: ["image/avif", "image/webp"],
+    // Los anchos que TMDB ya tiene hechos (ver lib/catalog-image-loader.ts)
+    imageSizes: [32, 48, 64, 92, 185, 342, 500],
+    deviceSizes: [780, 1280, 1920, 3840],
     remotePatterns: [
       {
         protocol: "https",

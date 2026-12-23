@@ -1,8 +1,11 @@
-import Image from "next/image";
 import { CheckIcon } from "@phosphor-icons/react/dist/ssr";
-import { resizeTmdbImage } from "@/lib/tmdb";
+import { CatalogImage } from "@/components/ui/catalog-image";
 import { cn } from "@/lib/utils";
+import { preloadProjection } from "@/lib/preload-projection";
 import styles from "./filmstrip.module.css";
+
+// Projection usa esta misma miniatura mientras llega la imagen grande
+export const FRAME_SIZES = "(min-width: 50rem) 192px, 144px";
 
 export type FilmstripFrame = {
   key: string;
@@ -39,9 +42,10 @@ export function Filmstrip({
             aria-pressed={frame.isActive}
             disabled={frame.isDisabled}
             onClick={frame.onSelect}
+            onPointerEnter={() => preloadProjection(frame.imageUrl)}
+            onFocus={() => preloadProjection(frame.imageUrl)}
           >
-            {/* Sin partir de la imagen original: aquí es una miniatura */}
-            {frame.imageUrl && <Image src={resizeTmdbImage(frame.imageUrl, "w780")!} alt="" fill sizes="192px" />}
+            {frame.imageUrl && <CatalogImage src={frame.imageUrl} alt="" fill sizes={FRAME_SIZES} />}
             {frame.isSeen && (
               <span className={styles.seen}>
                 <CheckIcon size={12} weight="bold" />

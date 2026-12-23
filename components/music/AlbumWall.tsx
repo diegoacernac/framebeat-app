@@ -16,7 +16,7 @@ export function AlbumWall({ albums, addHref }: { albums: Album[]; addHref: `#${s
   const mobileFreeColumns = getFreeColumns(albums.length, MOBILE_COLUMNS);
 
   return (
-    <section className="reveal-on-enter space-y-6 pt-12">
+    <section className="space-y-6 pt-12">
       <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1 px-[var(--gutter)]">
         <h2 className={sectionTitleClass}>Tu colección</h2>
         <p className="text-muted-foreground">

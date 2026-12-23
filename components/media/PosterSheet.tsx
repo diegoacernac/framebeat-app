@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
-import Image from "next/image";
 import Link from "next/link";
+import { CatalogImage } from "@/components/ui/catalog-image";
 import { cn } from "@/lib/utils";
 
 type Shape = "poster" | "square";
@@ -68,11 +68,11 @@ export function PosterTile({
       style={animated ? { animationDelay: `${index * 30}ms` } : undefined}
     >
       {imageUrl ? (
-        <Image
+        <CatalogImage
           src={imageUrl}
           alt={title}
           fill
-          sizes="(min-width: 50rem) 17vw, 50vw"
+          sizes="(min-width: 50rem) 17vw, 34vw"
           className={cn(
             "object-cover transition-opacity duration-200",
             seen && "opacity-40 group-hover:opacity-100 group-focus-visible:opacity-100"

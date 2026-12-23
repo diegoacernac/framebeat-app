@@ -73,8 +73,8 @@ export function getPosterUrl(path: string | null, size: "w92" | "w185" | "w780" 
 // Cambia el tamaño de una imagen de TMDB ya armada. Sirve sobre todo para los
 // pósters guardados en la base, que están a 185 px y en grande se ven borrosos.
 // Las portadas de álbum no son de TMDB y quedan igual.
-export function resizeTmdbImage(url: string | null, size: "w780" | "original") {
-  return url?.replace(/\/t\/p\/\w+\//, `/t/p/${size}/`) ?? null;
+export function resizeTmdbImage<Url extends string | null>(url: Url, size: `w${number}` | "original") {
+  return (url?.replace(/\/t\/p\/\w+\//, `/t/p/${size}/`) ?? null) as Url extends string ? string : null;
 }
 
 export function getBackdropUrl(path: string | null, size: "w780" | "original" = "original") {

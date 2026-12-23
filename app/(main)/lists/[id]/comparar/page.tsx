@@ -83,7 +83,7 @@ export default async function CompareListPage({ params }: { params: Promise<{ id
               };
             })}
           />
-          <section className="reveal-on-enter space-y-8 px-[var(--gutter)] py-14">
+          <section className="space-y-8 px-[var(--gutter)] py-14">
             <h2 className={sectionTitleClass}>Título por título</h2>
             <FullRowGrid
               items={titles}

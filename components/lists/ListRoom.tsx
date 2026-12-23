@@ -3,6 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { CheckIcon } from "@phosphor-icons/react/dist/ssr";
 import { Button } from "@/components/ui/button";
+import { CatalogImage } from "@/components/ui/catalog-image";
 import type { ListTitle } from "@/lib/list-scenes";
 import { cn } from "@/lib/utils";
 import { SeenProgress } from "./SeenProgress";
@@ -82,7 +83,7 @@ export function ListRoom({
                 aria-label={item.seen ? `${item.title}, vista` : item.title}
               >
                 {item.posterUrl && (
-                  <Image src={item.posterUrl} alt="" fill sizes="(min-width: 50rem) 17vw, 28vw" />
+                  <CatalogImage src={item.posterUrl} alt="" fill sizes="(min-width: 50rem) 17vw, 28vw" />
                 )}
                 {item.seen && (
                   <span className={styles.seen}>

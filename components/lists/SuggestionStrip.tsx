@@ -1,4 +1,4 @@
-import Image from "next/image";
+import { CatalogImage } from "@/components/ui/catalog-image";
 import { getPosterUrl } from "@/lib/tmdb";
 import { cn } from "@/lib/utils";
 
@@ -56,13 +56,13 @@ export function SuggestionStrip({
               )}
             >
               {imageUrl ? (
-                <Image
+                <CatalogImage
                   src={imageUrl}
                   alt={poster.title}
                   title={poster.title}
                   fill
                   sizes="(min-width: 50rem) 13vw, 25vw"
-                  className="object-cover animate-in fade-in duration-500"
+                  className="object-cover"
                 />
               ) : (
                 poster && <span className="flex h-full items-center justify-center p-2 text-center text-xs">{poster.title}</span>

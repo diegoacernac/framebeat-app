@@ -1,7 +1,7 @@
 import type { CSSProperties } from "react";
-import Image from "next/image";
 import Link from "next/link";
 import { FullSection, sectionTitleClass } from "@/components/layout/FullSection";
+import { CatalogImage } from "@/components/ui/catalog-image";
 import { getPersonDiscoverHref } from "@/lib/discover";
 import { getProfileUrl, type CastMember } from "@/lib/tmdb";
 import { cn } from "@/lib/utils";
@@ -44,7 +44,7 @@ export function CastSheet({ cast }: { cast: CastMember[] }) {
                 className="group absolute inset-0 overflow-hidden bg-muted hover:z-10 focus-visible:z-10 focus-visible:outline-3 focus-visible:outline-ring"
               >
                 {photo ? (
-                  <Image
+                  <CatalogImage
                     src={photo}
                     alt=""
                     fill

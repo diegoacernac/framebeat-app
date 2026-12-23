@@ -1,3 +1,4 @@
+import { preconnect } from "react-dom";
 import { Header } from "@/components/layout/Header";
 import { createClient } from "@/lib/supabase/server";
 import { db } from "@/lib/db";
@@ -9,6 +10,9 @@ export default async function MainLayout({
 }: {
   children: React.ReactNode;
 }) {
+  // Las imágenes se piden directo a TMDB: así la conexión ya está abierta
+  preconnect("https://image.tmdb.org");
+
   const supabase = await createClient();
   const {
     data: { user },
