@@ -6,7 +6,7 @@ import { db } from "@/lib/db";
 import { sharedLists } from "@/lib/db/schema";
 import { getComparedTitles } from "@/lib/compared-titles";
 import { getListComparison } from "@/lib/list-compare";
-import { createClient } from "@/lib/supabase/server";
+import { getViewer } from "@/lib/viewer";
 import { CompareStage } from "@/components/compare/CompareStage";
 import { sectionTitleClass } from "@/components/layout/FullSection";
 import { FullRowGrid } from "@/components/lists/FullRowGrid";
@@ -21,10 +21,7 @@ export const metadata: Metadata = { title: "Comparar gustos" };
 // visible para los miembros (ver lib/visibility.ts).
 export default async function CompareListPage({ params }: { params: Promise<{ id: string }> }) {
   const { id: listId } = await params;
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const user = await getViewer();
   if (!user) redirect("/login");
 
   const [list, comparison] = await Promise.all([

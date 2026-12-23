@@ -4,7 +4,7 @@ import { eq } from "drizzle-orm";
 import { redirect } from "next/navigation";
 import { db } from "@/lib/db";
 import { profiles } from "@/lib/db/schema";
-import { createClient } from "@/lib/supabase/server";
+import { getViewer } from "@/lib/viewer";
 import { ExploreSection, type ExploreSearchParams } from "@/components/discover/ExploreSection";
 import { PosterWall } from "@/components/marketing/PosterWall";
 import { HomeStage } from "@/components/media/HomeStage";
@@ -24,10 +24,7 @@ export default async function HomePage({
   searchParams: Promise<ExploreSearchParams>;
 }) {
   const params = await searchParams;
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const user = await getViewer();
 
   if (user) {
     const profile = await db.query.profiles.findFirst({

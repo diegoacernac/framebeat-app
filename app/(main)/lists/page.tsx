@@ -11,7 +11,7 @@ import { InvitationCard } from "@/components/lists/InvitationCard";
 import { ListRoom } from "@/components/lists/ListRoom";
 import { RoomIndex } from "@/components/lists/RoomIndex";
 import roomStyles from "@/components/lists/rooms.module.css";
-import { createClient } from "@/lib/supabase/server";
+import { getViewer } from "@/lib/viewer";
 import { resizeTmdbImage } from "@/lib/tmdb";
 import { Button } from "@/components/ui/button";
 import { SectionLabel } from "@/components/ui/section-label";
@@ -19,10 +19,7 @@ import { SectionLabel } from "@/components/ui/section-label";
 export const metadata: Metadata = { title: "Mis listas" };
 
 export default async function ListsPage() {
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const user = await getViewer();
   if (!user) redirect("/login");
 
   const lists = await db

@@ -12,8 +12,8 @@ import { RatingSummary } from "@/components/profile/RatingSummary";
 import { db } from "@/lib/db";
 import { profiles } from "@/lib/db/schema";
 import { getProfileRatings, getProfileScenes } from "@/lib/profile-ratings";
-import { createClient } from "@/lib/supabase/server";
 import { getPlatformOptions, getUserPlatformIds } from "@/lib/user-platforms";
+import { getViewer } from "@/lib/viewer";
 import { sharesAnyList } from "@/lib/visibility";
 
 // Sale de la dirección y no de la base: no delata si ese perfil existe
@@ -39,10 +39,7 @@ export default async function ProfilePage({
   // comparten al menos una lista, y aun así solo muestra lo que calificó de
   // títulos que están en listas de los dos (ver lib/visibility.ts). Para el
   // resto, y sin sesión, es "no encontrado": ni siquiera se sabe si existe.
-  const supabase = await createClient();
-  const {
-    data: { user: viewer },
-  } = await supabase.auth.getUser();
+  const viewer = await getViewer();
   if (!viewer) notFound();
   const isOwnProfile = viewer.id === profile.userId;
   if (!isOwnProfile && !(await sharesAnyList(viewer.id, profile.userId))) notFound();

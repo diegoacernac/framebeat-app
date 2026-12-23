@@ -1,6 +1,6 @@
 import Link from "next/link";
-import type { User } from "@supabase/supabase-js";
 import { Button } from "@/components/ui/button";
+import type { Viewer } from "@/lib/viewer";
 import { Logo } from "./Logo";
 import { LogoutButton } from "./LogoutButton";
 import { BottomNav, DesktopNav } from "./MainNav";
@@ -10,7 +10,7 @@ type Profile = {
 };
 
 type HeaderProps = {
-  user: User | null;
+  user: Viewer | null;
   profile: Profile | null;
 };
 

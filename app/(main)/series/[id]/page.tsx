@@ -19,7 +19,7 @@ import {
 } from "@/lib/tmdb";
 import { db } from "@/lib/db";
 import { mediaItems, ratings, profiles } from "@/lib/db/schema";
-import { createClient } from "@/lib/supabase/server";
+import { getViewer } from "@/lib/viewer";
 import { RatingForm } from "@/components/ratings/RatingForm";
 import { RatingTicket, TICKET_STAR_SIZE } from "@/components/ratings/RatingTicket";
 import { ReviewSection } from "@/components/ratings/ReviewSection";
@@ -61,10 +61,7 @@ export default async function SeriesPage({
   if (!tv) notFound();
   const topCast = cast.slice(0, 12);
 
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const user = await getViewer();
 
   // Cada temporada es su propio media_item con externalId "{tvId}-s{n}".
   // Las traemos todas juntas para no hacer una query por temporada.

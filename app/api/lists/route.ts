@@ -3,14 +3,12 @@ import { and, eq } from "drizzle-orm";
 import { db } from "../../../lib/db";
 import { listMembers, sharedLists } from "../../../lib/db/schema";
 import { createClient } from "../../../lib/supabase/server";
+import { getViewer } from "../../../lib/viewer";
 import { createListSchema } from "../../../lib/validations/list";
 import { acceptedMember } from "../../../lib/lists";
 
 export async function GET() {
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const user = await getViewer();
 
   if (!user) return NextResponse.json({ error: "No autenticado" }, { status: 401 });
 

@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { asc, eq } from "drizzle-orm";
 import { db } from "@/lib/db";
 import { listItems, mediaItems, sharedLists } from "@/lib/db/schema";
-import { createClient } from "@/lib/supabase/server";
+import { getViewer } from "@/lib/viewer";
 import { requireListMember } from "@/lib/lists";
 import { getListSuggestions } from "@/lib/list-suggestions";
 
@@ -13,10 +13,7 @@ export async function GET(
   { params }: { params: Promise<{ id: string }> }
 ) {
   const { id: listId } = await params;
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const user = await getViewer();
   if (!user) return NextResponse.json({ error: "No autenticado" }, { status: 401 });
 
   try {

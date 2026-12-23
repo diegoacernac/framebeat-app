@@ -4,7 +4,7 @@ import { AlbumWall } from "@/components/music/AlbumWall";
 import { MusicStage } from "@/components/music/MusicStage";
 import { getTopAlbums } from "@/lib/apple-music";
 import { getStageAlbums } from "@/lib/stage-albums";
-import { createClient } from "@/lib/supabase/server";
+import { getViewer } from "@/lib/viewer";
 import { getUserAlbums } from "@/lib/user-albums";
 
 const DISCOVER_ID = "descubrir";
@@ -12,10 +12,7 @@ const DISCOVER_ID = "descubrir";
 export const metadata: Metadata = { title: "Música" };
 
 export default async function MusicPage() {
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const user = await getViewer();
   const [topAlbums, collection] = await Promise.all([
     getTopAlbums().catch(() => []),
     user ? getUserAlbums(user.id) : [],

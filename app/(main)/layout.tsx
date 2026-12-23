@@ -1,6 +1,6 @@
 import { preconnect } from "react-dom";
 import { Header } from "@/components/layout/Header";
-import { createClient } from "@/lib/supabase/server";
+import { getViewer } from "@/lib/viewer";
 import { db } from "@/lib/db";
 import { profiles } from "@/lib/db/schema";
 import { eq } from "drizzle-orm";
@@ -13,10 +13,7 @@ export default async function MainLayout({
   // Las imágenes se piden directo a TMDB: así la conexión ya está abierta
   preconnect("https://image.tmdb.org");
 
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const user = await getViewer();
 
   let profile: { username: string } | null = null;
   if (user) {

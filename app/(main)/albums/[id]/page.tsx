@@ -7,7 +7,7 @@ import { getPosterTint } from "@/lib/poster-tint";
 import { getUserListsWithMedia } from "@/lib/lists";
 import { db } from "@/lib/db";
 import { mediaItems, ratings, profiles } from "@/lib/db/schema";
-import { createClient } from "@/lib/supabase/server";
+import { getViewer } from "@/lib/viewer";
 import { RatingForm } from "@/components/ratings/RatingForm";
 import { RateShortcut } from "@/components/ratings/RateShortcut";
 import { RatingTicket, TICKET_STAR_SIZE } from "@/components/ratings/RatingTicket";
@@ -38,10 +38,7 @@ export default async function AlbumPage({
   const album = await getAlbum(id).catch(() => null);
   if (!album) notFound();
 
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const user = await getViewer();
 
   const mediaItem = await db.query.mediaItems.findFirst({
     where: and(

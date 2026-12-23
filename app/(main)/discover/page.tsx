@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { ExploreSection, type ExploreSearchParams } from "@/components/discover/ExploreSection";
-import { createClient } from "@/lib/supabase/server";
+import { getViewer } from "@/lib/viewer";
 
 export const metadata: Metadata = { title: "¿Qué vemos?" };
 
@@ -9,13 +9,7 @@ export default async function DiscoverPage({
 }: {
   searchParams: Promise<ExploreSearchParams>;
 }) {
-  const supabase = await createClient();
-  const [
-    params,
-    {
-      data: { user },
-    },
-  ] = await Promise.all([searchParams, supabase.auth.getUser()]);
+  const [params, user] = await Promise.all([searchParams, getViewer()]);
 
   return (
     // overflow-x-clip: los pósters van de borde a borde (ver PosterSheet)

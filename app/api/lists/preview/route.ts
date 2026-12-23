@@ -1,15 +1,12 @@
 import { NextResponse } from "next/server";
-import { createClient } from "@/lib/supabase/server";
+import { getViewer } from "@/lib/viewer";
 import { getListSuggestions } from "@/lib/list-suggestions";
 
 // Vista previa al crear una lista: qué sugeriría la app con este título y
 // descripción ("Maratón Nolan" → Dirigidas por Christopher Nolan). Mismo
 // motor que las sugerencias de la lista ya creada. Solo con sesión.
 export async function GET(request: Request) {
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const user = await getViewer();
   if (!user) return NextResponse.json({ error: "No autenticado" }, { status: 401 });
 
   const params = new URL(request.url).searchParams;

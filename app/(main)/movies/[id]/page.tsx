@@ -13,7 +13,7 @@ import { notFound } from "next/navigation";
 import { getMovie, getPosterUrl, getBackdropUrl, getMovieWatchProviders, getMovieCredits, getSceneUrls, getTrailer } from "@/lib/tmdb";
 import { db } from "@/lib/db";
 import { mediaItems, ratings, profiles } from "@/lib/db/schema";
-import { createClient } from "@/lib/supabase/server";
+import { getViewer } from "@/lib/viewer";
 import { RatingForm } from "@/components/ratings/RatingForm";
 import { RatingTicket, TICKET_STAR_SIZE } from "@/components/ratings/RatingTicket";
 import { ReviewSection } from "@/components/ratings/ReviewSection";
@@ -60,10 +60,7 @@ export default async function MoviePage({
   const topCast = credits.cast.slice(0, 12);
   const directors = credits.directors;
 
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const user = await getViewer();
 
   const mediaItem = await db.query.mediaItems.findFirst({
     where: and(

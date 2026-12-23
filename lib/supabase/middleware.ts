@@ -25,6 +25,8 @@ export async function updateSession(request: NextRequest) {
     }
   );
 
-  await supabase.auth.getUser();
+  // Renueva la sesión si está por vencer. getClaims y no getUser: corre también
+  // en cada enlace precargado, y getUser consultaría a Supabase en todos.
+  await supabase.auth.getClaims();
   return supabaseResponse;
 }
